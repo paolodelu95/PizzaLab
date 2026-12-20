@@ -1,8 +1,9 @@
 import { locale, t } from "../i18n";
 import { CheckCircle, Clock, Gauge } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
-import type { DoughConfig, Recipe, Stage } from "../domain/types";
+import type { DoughConfig, Flour, Recipe, Stage } from "../domain/types";
 import { FermentationCheck } from "./FermentationCheck";
+import { LiveRescheduleCard } from "./LiveRescheduleCard";
 import { TemperatureLog } from "./TemperatureLog";
 
 const dateLabel = (date: string) =>
@@ -17,12 +18,16 @@ const dateLabel = (date: string) =>
 export function ActiveDoughJournal({
   recipe,
   stages,
+  flours,
+  now,
   onEdit,
   onMessage,
   tools,
 }: {
   recipe: Recipe;
   stages: Stage[];
+  flours: Flour[];
+  now: number;
   onEdit: (patch: Partial<Recipe>) => void;
   onMessage: (message: string) => void;
   tools?: ReactNode;
@@ -73,6 +78,23 @@ export function ActiveDoughJournal({
       )}
 
       {tools}
+
+      <LiveRescheduleCard
+        config={recipe.config}
+        stages={stages}
+        completed={recipe.completedStages}
+        flours={flours}
+        now={now}
+        onApply={(nextConfig, option, stage) => {
+          onEdit({ config: nextConfig });
+          onMessage(
+            t("Piano ricalcolato da «{stage}» ({choice}): orari e promemoria aggiornati.", {
+              stage: stage.title,
+              choice: option.title.toLowerCase(),
+            }),
+          );
+        }}
+      />
 
       <details className="active-stage-list">
         <summary><Gauge /><span>{t("Segna le fasi fatte ·")} {completedCount}/{stages.length}</span></summary>

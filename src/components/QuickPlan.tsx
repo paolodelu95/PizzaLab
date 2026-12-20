@@ -1,4 +1,4 @@
-import { ArrowRight, Bell, BookmarkSimple, CalendarCheck, Clock, Fire, SlidersHorizontal, Snowflake, Warning } from "@phosphor-icons/react";
+import { ArrowRight, Bell, BookmarkSimple, CalendarCheck, Clock, Drop, Fire, SlidersHorizontal, Snowflake, Warning } from "@phosphor-icons/react";
 import { durationLabel } from "../domain/duration";
 import { countForPeople, type StartTiming } from "../domain/recipes";
 import type { calculate } from "../domain/calculator";
@@ -80,10 +80,11 @@ export function QuickPlan({
               </div>
             </div>
             <div className="quick-phases">
-              <span><b>{durationLabel(c.bulkHours)}</b> {t("fuori frigo")}</span>
-              {c.coldHours > 0 && <span><Snowflake /> <b>{durationLabel(c.coldHours)}</b> {t("in frigo")}</span>}
-              <span><b>{durationLabel(c.proofHours)}</b> {t("di appretto")}</span>
-              <span><Fire /> <b>{formatTemp(c.ovenTemp)}</b></span>
+              <span className="phase-warm"><b>{durationLabel(c.bulkHours)}</b> {t("fuori frigo")}</span>
+              {c.coldHours > 0 && <span className="phase-cold"><Snowflake weight="duotone" /> <b>{durationLabel(c.coldHours)}</b> {t("in frigo")}</span>}
+              <span className="phase-proof"><b>{durationLabel(c.proofHours)}</b> {t("di appretto")}</span>
+              <span className="phase-oven"><Fire weight="duotone" /> <b>{formatTemp(c.ovenTemp)}</b></span>
+              <span className="phase-hydration"><Drop weight="duotone" /> <b>{c.hydration.toLocaleString(locale(), { maximumFractionDigits: 1 })}%</b></span>
             </div>
             <dl className="quick-doses">
               <div><dt>{t("Farina")}</dt><dd><WeightValue grams={ok.flour} /></dd></div>
@@ -91,6 +92,12 @@ export function QuickPlan({
               <div><dt>{t("Sale")}</dt><dd><WeightValue grams={ok.salt} digits={1} /></dd></div>
               <div><dt>{natural ? t("Madre") : t("Lievito")}</dt><dd><WeightValue grams={ok.yeast} digits={natural ? 0 : 2} /></dd></div>
             </dl>
+            {(ok.oil > 0 || ok.sugar > 0) && (
+              <div className="quick-extras">
+                {ok.oil > 0 && <span>{t("Olio")} <b><WeightValue grams={ok.oil} digits={1} /></b></span>}
+                {ok.sugar > 0 && <span>{c.styleId === "teglia-croccante" ? t("Miele") : t("Zucchero")} <b><WeightValue grams={ok.sugar} digits={1} /></b></span>}
+              </div>
+            )}
             <small className="quick-flour">{ok.flourBreakdown.map((item) => t(item.name)).join(" + ")}</small>
           </div>
           {warnings.length > 0 && (

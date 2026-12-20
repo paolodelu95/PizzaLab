@@ -36,7 +36,7 @@ const presets: Record<string, PizzaPreset> = {
   patate: { name: msg("Patate e rosmarino"), category: msg("Bianche"), description: msg("Sottile, profumata e croccante."), ingredients: [{ name: msg("Patate"), grams: 95 }, { name: msg("Fiordilatte"), grams: 45 }, { name: msg("Rosmarino"), grams: 1 }, { name: msg("Olio EVO"), grams: 6 }], order: msg("Affetta le patate sottilissime, sciacquale e asciugale. Non sovrapporle troppo per garantire la cottura.") },
 };
 
-const rectangularStyles = new Set(["teglia", "pala", "focaccia", "focaccia-barese", "detroit", "pinsa", "sfincione"]);
+const rectangularStyles = new Set(["teglia", "teglia-croccante", "pala", "focaccia", "focaccia-barese", "focaccia-genovese", "detroit", "pinsa", "sfincione"]);
 const diameterForStyle = (styleId: string) =>
   styleId === "padellino" ? 20 : styleId === "new-york" ? 35 : 32;
 const moistureByPreset: Record<string, number> = {

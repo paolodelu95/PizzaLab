@@ -9,8 +9,10 @@ const fmt=(n:number,d=1)=>n.toLocaleString(locale(),{maximumFractionDigits:d});
 const scoreLabels={lavorabilità:msg('lavorabilità'),alveolatura:msg('alveolatura'),sapore:msg('sapore'),coerenza:msg('coerenza')};
 
 export function DoughAnalysis({config:c,result}:{config:DoughConfig;result:GoodResult}){
+  const naturalStarter=['sourdough','licoli'].includes(c.yeast);
   const autoFresh=Math.max(.02,Math.min(3,.18*(8/result.equivalentHours)**.85*(1+(c.salt-2.5)*.08)));
-  const autoPercent=c.yeast==='instant'?autoFresh/3:autoFresh;
+  const autoStarter=Math.max(5,Math.min(50,20*(8/Math.max(.5,result.equivalentHours))**.65));
+  const autoPercent=naturalStarter?autoStarter:c.yeast==='instant'?autoFresh/3:autoFresh;
   const speed=result.yeastPercent/autoPercent;
   const peakAt=result.hours/Math.max(.05,speed);
   const points=Array.from({length:25},(_,i)=>{const h=result.hours*1.35*i/24;const maturity=h/Math.max(.1,peakAt);return {x:10+i/24*280,y:86-Math.min(1.35,maturity)/1.35*72};});

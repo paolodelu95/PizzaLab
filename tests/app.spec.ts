@@ -1162,3 +1162,68 @@ test("a finished pizza keeps a photo taken with the phone, stored locally", asyn
   await page.getByRole("button", { name: "Togli la foto di Margherita di ieri" }).click();
   await expect(page.getByRole("img", { name: "Foto di Margherita di ieri" })).toHaveCount(0);
 });
+
+test("crispy pan style loads the original 40x30 blue-steel recipe with full step-by-step guidance", async ({ page }) => {
+  await page.goto("/#nuova");
+  await page.getByRole("button", { name: "Teglia croccante Croccante in ferro blu" }).click();
+  const card = page.locator(".preset-recipe-card");
+  await expect(card).toBeVisible();
+  await card.getByRole("button", { name: /Usa ricetta originale/ }).click();
+  await expect(card.getByRole("button", { name: /Ricetta caricata/ })).toBeVisible();
+  await card.getByText("Procedimento completo passo passo").click();
+  await expect(card.getByText(/Impasto con Kenwood Chef XL/)).toBeVisible();
+  await expect(card.getByText(/Riposo su gratella e cura del ferro blu/)).toBeVisible();
+
+  await page.getByRole("button", { name: /^4 Riepilogo/ }).click();
+  await expect(page.locator(".flour-total")).toContainText("350");
+  await expect(page.locator(".flour-breakdown")).toContainText("Caputo · Nuvola");
+  await expect(page.locator(".flour-breakdown")).toContainText("Caputo · Manitoba Oro");
+  await expect(page.locator(".ingredients").first()).toContainText("Miele");
+  await expect(page.locator(".timeline")).toContainText("Usa la frusta k (foglia)");
+  await expect(page.locator(".timeline")).toContainText("gratella");
+});
+
+test("house recipes drawer loads curated recipes and new styles work with zero warnings", async ({ page }) => {
+  await page.goto("/#nuova");
+  await page.getByRole("button", { name: /Ricette di casa/ }).click();
+  const sheet = page.getByRole("dialog", { name: "Ricette di casa" });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByText("Teglia croccante · Ferro blu 40×30")).toBeVisible();
+  await expect(sheet.getByText("Focaccia genovese · Salamoia croccante")).toBeVisible();
+  await expect(sheet.getByText("Napoletana 24 h · Classica da 260 g")).toBeVisible();
+
+  await sheet.getByRole("button", { name: /Focaccia genovese/ }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByText(/Ricetta «Focaccia genovese · Salamoia croccante» caricata/)).toBeVisible();
+  await expect(page.locator(".preset-recipe-card")).toContainText("Salamoia 1:1");
+
+  await page.getByRole("button", { name: "Pizza in giornata 8 ore, zero frigo" }).click();
+  await page.getByRole("button", { name: /^4 Riepilogo/ }).click();
+  await expect(page.locator(".flour-total")).toContainText("g");
+  await expect(page.locator(".ingredients").first()).toContainText("Acqua totale");
+  await expect(page.locator(".timeline")).not.toContainText("Metti in frigorifero");
+});
+
+test("live reschedule recalculates remaining stages when a step runs late or early", async ({ page }) => {
+  await page.goto("/#nuova");
+  await page.getByRole("button", { name: "Teglia croccante Croccante in ferro blu" }).click();
+  await page.locator(".preset-recipe-card").getByRole("button", { name: /Usa ricetta originale/ }).click();
+  await startNowFromSummary(page);
+
+  const card = page.locator(".live-reschedule");
+  await expect(card).toBeVisible();
+  await card.locator("> summary").click();
+  await expect(card.locator(".live-reschedule-body")).toBeVisible();
+
+  // Simula 1 ora di ritardo sul passaggio in frigo
+  await card.getByRole("radiogroup", { name: "Quale fase hai anticipato o ritardato?" }).getByRole("radio", { name: /Metti in frigorifero/ }).click();
+  await card.getByRole("group", { name: "Scostamento rapido" }).getByRole("button", { name: "+1 h" }).click();
+  await expect(card.locator(".reschedule-delta")).toContainText("Ritardo di");
+
+  const options = card.locator(".reschedule-option");
+  await expect(options).toHaveCount(2);
+  await expect(options.first()).toContainText("Mantieni l’ora della cena");
+
+  await options.first().getByRole("button", { name: "Applica questo piano" }).click();
+  await expect(page.getByText(/Piano ricalcolato da/)).toBeVisible();
+});

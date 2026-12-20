@@ -71,7 +71,13 @@ export function Home({ name, now, active, stages, savedCount, templates, onNew, 
               {current ? (
                 <>
                   <h1 id="today-title">
-                    <small>{wait > 1 / 60 ? t("Tra {time}", { time: durationLabel(wait) }) : t("Adesso")}</small>
+                    <small className={wait < -20 / 60 ? "is-late" : ""}>
+                      {wait > 1 / 60
+                        ? t("Tra {time}", { time: durationLabel(wait) })
+                        : wait < -20 / 60
+                          ? t("In ritardo di {time}", { time: durationLabel(-wait) })
+                          : t("Adesso")}
+                    </small>
                     {current.title}
                   </h1>
                   <p>{clock(current.at)} · {day(current.at, now)}</p>

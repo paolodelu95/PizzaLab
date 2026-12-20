@@ -74,6 +74,26 @@ export const styles: PizzaStyle[] = [
     pan: true,
   },
   {
+    id: "teglia-croccante",
+    name: "Teglia croccante",
+    subtitle: "Bassa, fondo scrocchiarello, interno arioso.",
+    hydration: 74,
+    hydrationRange: [68, 80],
+    ballWeight: 630,
+    salt: 2,
+    oil: 2.9,
+    cold: 16,
+    bulk: 0.5,
+    proof: 4,
+    minW: 280,
+    oven: 255,
+    bake: "7–9 minuti sul ripiano più basso con la passata, poi 2–3 minuti medio-alto con la mozzarella asciutta e 1–2 minuti su gratella.",
+    tip: "Usa acqua fredda di frigo (circa 80% subito e 20% a sorsi dopo il sale) e chiudi con l’olio EVO a filo. Stendi sulla semola rimacinata con le dita, scuoti l’eccesso e cuoci in teglia di ferro blu leggermente unta.",
+    pan: true,
+    panShape: "rect",
+    panDensity: 0.53,
+  },
+  {
     id: "pala",
     name: "Alla pala",
     subtitle: "Leggera, allungata, da condividere.",
@@ -147,6 +167,26 @@ export const styles: PizzaStyle[] = [
     panShape: "round",
     panDiameter: 28,
     panDensity: 0.7,
+  },
+  {
+    id: "focaccia-genovese",
+    name: "Focaccia genovese",
+    subtitle: "Sottile, croccante sotto, con buchi profondi e salamoia.",
+    hydration: 60,
+    hydrationRange: [56, 66],
+    ballWeight: 620,
+    salt: 2.2,
+    oil: 5,
+    cold: 12,
+    bulk: 2,
+    proof: 3,
+    minW: 220,
+    oven: 230,
+    bake: "Circa 16–20 minuti a 230 °C finché è dorata e croccante sui bordi.",
+    tip: "Stendi in teglia unta, lascia rilassare, poi affonda i polpastrelli fino al fondo e versa l’emulsione di acqua, olio EVO e sale prima dell’ultimo riposo in teglia.",
+    pan: true,
+    panShape: "rect",
+    panDensity: 0.52,
   },
   {
     id: "new-york",
@@ -238,6 +278,24 @@ export const styles: PizzaStyle[] = [
     tip: "Preriscalda a lungo la superficie di cottura e usa il grill nella fase finale se serve colore sopra.",
     pan: false,
   },
+  {
+    id: "in-giornata",
+    name: "Pizza in giornata",
+    subtitle: "Pronta in 8 ore senza frigorifero, semplice e leggera.",
+    hydration: 62,
+    hydrationRange: [58, 66],
+    ballWeight: 250,
+    salt: 2.5,
+    oil: 2,
+    cold: 0,
+    bulk: 4,
+    proof: 4,
+    minW: 200,
+    oven: 280,
+    bake: "Circa 5–8 minuti su pietra o acciaio ben caldi, o 2 minuti nel forno pizza.",
+    tip: "Usa una farina medio-debole (W 200–250) così l’impasto matura in 8 ore senza risultare gommoso. Ottima quando decidi la mattina per la sera.",
+    pan: false,
+  },
 ];
 export function localDateTime(date: Date): string {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
@@ -253,7 +311,7 @@ export function recommendedExtras(styleId: string) {
   return {
     salt: style.salt,
     oil: style.oil,
-    sugar: styleId === "new-york" ? 2 : styleId === "detroit" ? 1 : 0,
+    sugar: styleId === "new-york" ? 2 : styleId === "detroit" ? 1 : styleId === "focaccia-genovese" ? 0.8 : styleId === "teglia-croccante" ? 0.6 : 0,
     malt: styleId === "new-york" ? 0.4 : 0,
   };
 }
@@ -266,6 +324,7 @@ export function recommendedFolds(styleId: string): { count: number; interval: nu
   const table: Record<string, [number, string]> = {
     contemporanea: [3, msg("l’alta idratazione ha bisogno di struttura per un cornicione arioso")],
     teglia: [4, msg("l’impasto molto idratato prende forza solo con le pieghe")],
+    "teglia-croccante": [1, msg("dopo 20–30 minuti di riposo a campana, un giro di pieghe forma una palla liscia e tesa prima del frigo")],
     pala: [4, msg("con idratazioni così alte le pieghe sostituiscono buona parte dell’impastamento")],
     pinsa: [4, msg("l’impasto è molto fluido e va rinforzato più volte")],
     detroit: [2, msg("due pieghe aiutano a ottenere una mollica alta e regolare")],
@@ -289,6 +348,18 @@ export function bakingDefaults(
       ovenRack: "middle",
       bakeSurface: "biscotto",
     };
+  if (styleId === "teglia-croccante")
+    return {
+      bakeMinutes: 10,
+      ovenRack: "bottom",
+      bakeSurface: "dark-pan",
+    };
+  if (styleId === "focaccia-genovese")
+    return {
+      bakeMinutes: 18,
+      ovenRack: "lower-middle",
+      bakeSurface: "dark-pan",
+    };
   if (
     ["teglia", "focaccia", "focaccia-barese", "detroit", "sfincione", "padellino"].includes(
       styleId,
@@ -300,7 +371,7 @@ export function bakingDefaults(
       bakeSurface: "dark-pan",
     };
   return {
-    bakeMinutes: ["romana", "new-york", "tonda-casa"].includes(styleId)
+    bakeMinutes: ["romana", "new-york", "tonda-casa", "in-giornata"].includes(styleId)
       ? 6
       : 10,
     ovenRack: "upper-middle",

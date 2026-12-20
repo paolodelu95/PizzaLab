@@ -198,6 +198,11 @@ function Ingredients({ recipe, flours }: { recipe: Recipe; flours: Flour[] }) {
       <br />
       {t("Acqua")} {formatWeight(r.water)} {t("· Sale")} {formatWeight(r.salt, 1)} · {yeastLabel(recipe.config.yeast)} {formatWeight(r.yeast, natural ? 0 : 2)}
       {r.oil > 0 ? t(" · Olio {formatWeight}", { formatWeight: formatWeight(r.oil, 1) }) : ""}
+      {r.sugar > 0
+        ? recipe.config.styleId === "teglia-croccante"
+          ? t(" · Miele {formatWeight}", { formatWeight: formatWeight(r.sugar, 1) })
+          : t(" · Zucchero {formatWeight}", { formatWeight: formatWeight(r.sugar, 1) })
+        : ""}
     </div>
   );
 }
@@ -254,6 +259,8 @@ function ActiveCard({ recipe, flours, now, busy, onEdit, onDelete, onStop, onFin
       <ActiveDoughJournal
         recipe={recipe}
         stages={stages}
+        flours={flours}
+        now={now}
         onEdit={(patch) => onEdit(recipe.id, patch)}
         onMessage={onMessage}
         tools={

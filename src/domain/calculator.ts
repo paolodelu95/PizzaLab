@@ -157,13 +157,17 @@ export function bakeScores(c: DoughConfig, minutes = c.bakeMinutes) {
   const defaults =
     style.id === "napoletana" || style.id === "contemporanea"
       ? 2
-      : ["teglia", "padellino", "detroit"].includes(style.id)
-        ? 16
-        : ["focaccia", "sfincione"].includes(style.id)
-          ? 25
-          : ["romana", "new-york", "tonda-casa"].includes(style.id)
-            ? 6
-            : 10;
+      : style.id === "teglia-croccante"
+        ? 11
+        : style.id === "focaccia-genovese"
+          ? 18
+          : ["teglia", "padellino", "detroit"].includes(style.id)
+            ? 16
+            : ["focaccia", "sfincione"].includes(style.id)
+              ? 25
+              : ["romana", "new-york", "tonda-casa", "in-giornata"].includes(style.id)
+                ? 6
+                : 10;
   const surfacePower: Record<DoughConfig["bakeSurface"], number> = {
     biscotto: 0.88,
     stone: 1,
@@ -599,9 +603,10 @@ export function calculate(c: DoughConfig, flours: Flour[]) {
     targetWarm = Math.max(1, Math.min(48, targetWarm));
     targetCold = Math.max(0, Math.min(96, targetCold));
     const bulkShare = currentWarm > 0 ? c.bulkHours / currentWarm : 0.5;
-    let adjustedBulk = Math.min(24, roundHalf(targetWarm * bulkShare));
-    let adjustedProof = Math.min(24, roundHalf(targetWarm - adjustedBulk));
-    if (adjustedBulk + adjustedProof < 1) adjustedProof = 1 - adjustedBulk;
+    const minFoldBulk = Math.max(0, (c.foldCount * c.foldIntervalMinutes) / 60);
+    let adjustedBulk = Math.min(24, Math.max(minFoldBulk, roundHalf(targetWarm * bulkShare)));
+    let adjustedProof = Math.min(24, Math.max(0, roundHalf(targetWarm - adjustedBulk)));
+    if (adjustedBulk + adjustedProof < 1) adjustedProof = Math.max(0, 1 - adjustedBulk);
     // Una compensazione non deve lasciare un frigo troppo breve per servire a qualcosa.
     const adjustedCold = targetCold < MIN_COLD_HOURS ? 0 : roundHalf(targetCold);
     const currentTotal = currentWarm + c.coldHours;
@@ -1122,11 +1127,14 @@ export function buildTimeline(c: DoughConfig, flours?: Flour[]): Stage[] {
       t("{division}{grams} Non aggiungere ancora lievito, sale o grassi. Copri e lascia riposare: la massa deve risultare grezza, senza cercare l’incordatura.", { division, grams }),
     );
   }
+  const isCrispyPan = c.styleId === "teglia-croccante";
   const flourDetail = r
     ? r.mainFlourBreakdown
         .map((item) => `${formatWeight(item.grams)} ${item.name}`)
         .join(" + ")
     : t("le farine previste");
+  const crispyFirstWater = r ? Math.round(r.preferment.mainWater * (210 / 260)) : 0;
+  const crispyRestWater = r ? Math.max(0, Math.round(r.preferment.mainWater - crispyFirstWater)) : 0;
   const mixingDetail = r
     ? c.autolyse
       ? t("Sciogli {yeast} di lievito nei {water} d’acqua tenuti da parte. Avvia la lavorazione dell’autolisi e incorpora la soluzione poco alla volta. Aggiungi {salt} di sale quando l’impasto prende struttura{oil}. Controlla che l’impasto finale sia vicino a {temp}.", {
@@ -1136,15 +1144,25 @@ export function buildTimeline(c: DoughConfig, flours?: Flour[]): Stage[] {
           oil: r.oil > 0 ? t(", poi {oil} di olio a filo", { oil: formatWeight(r.oil, 1) }) : "",
           temp: formatTemp(c.desiredDoughTemp, 1),
         })
-      : t("Pesa {flours}, {water} d’acqua e {yeast} di lievito. Mescola prima acqua, lievito e farine{preferment}; aggiungi {salt} di sale quando non resta farina asciutta{oil}. Lavora fino a una massa liscia ed elastica, senza superare {temp}.", {
-          flours: flourDetail,
-          water: formatWeight(r.preferment.mainWater),
-          yeast: formatWeight(r.preferment.mainYeast, 2),
-          preferment: c.preferment !== "none" ? t(" e incorpora il prefermento maturo") : "",
-          salt: formatWeight(r.salt, 1),
-          oil: r.oil > 0 ? t(", poi {oil} di olio", { oil: formatWeight(r.oil, 1) }) : "",
-          temp: formatTemp(c.desiredDoughTemp, 1),
-        })
+      : isCrispyPan
+        ? t("Mescola {flours}. Unisci {yeast} di lievito{honey} e versa subito {firstWater} di acqua fredda di frigo. Quando la massa si compatta aggiungi {salt} di sale, poi incorpora i restanti {restWater} a piccoli sorsi{oil}. Se si scalda, metti la ciotola in frigo 10–15 minuti e riparti.", {
+            flours: flourDetail,
+            yeast: formatWeight(r.preferment.mainYeast, 2),
+            honey: r.sugar > 0 ? t(" e {honey} di miele", { honey: formatWeight(r.sugar, 1) }) : "",
+            firstWater: formatWeight(crispyFirstWater),
+            salt: formatWeight(r.salt, 1),
+            restWater: formatWeight(crispyRestWater),
+            oil: r.oil > 0 ? t(", infine {oil} di olio EVO a filo", { oil: formatWeight(r.oil, 1) }) : "",
+          })
+        : t("Pesa {flours}, {water} d’acqua e {yeast} di lievito. Mescola prima acqua, lievito e farine{preferment}; aggiungi {salt} di sale quando non resta farina asciutta{oil}. Lavora fino a una massa liscia ed elastica, senza superare {temp}.", {
+            flours: flourDetail,
+            water: formatWeight(r.preferment.mainWater),
+            yeast: formatWeight(r.preferment.mainYeast, 2),
+            preferment: c.preferment !== "none" ? t(" e incorpora il prefermento maturo") : "",
+            salt: formatWeight(r.salt, 1),
+            oil: r.oil > 0 ? t(", poi {oil} di olio", { oil: formatWeight(r.oil, 1) }) : "",
+            temp: formatTemp(c.desiredDoughTemp, 1),
+          })
     : t("Pesa separatamente tutte le farine e gli altri ingredienti. Unisci acqua, lievito e farine; incorpora l’eventuale prefermento, poi sale e grassi. Lavora fino a ottenere una struttura omogenea.");
   const machineDetail =
     c.mixer === "stand"
@@ -1152,7 +1170,9 @@ export function buildTimeline(c: DoughConfig, flours?: Flour[]): Stage[] {
           const profile =
             mixerProfiles.find((item) => item.id === c.mixerProfileId) ??
             mixerProfiles[0];
-          return t(" Usa il {toLowerCase}: {toLowerCase2}, poi {toLowerCase3}. Per la chiusura: {toLowerCase4}.", { toLowerCase: profile.tool.toLowerCase(), toLowerCase2: profile.start.toLowerCase(), toLowerCase3: profile.knead.toLowerCase(), toLowerCase4: profile.finish.toLowerCase() });
+          return /^frusta\b/i.test(profile.tool)
+            ? t(" Usa la {toLowerCase}: {toLowerCase2}, poi {toLowerCase3}. Per la chiusura: {toLowerCase4}.", { toLowerCase: profile.tool.toLowerCase(), toLowerCase2: profile.start.toLowerCase(), toLowerCase3: profile.knead.toLowerCase(), toLowerCase4: profile.finish.toLowerCase() })
+            : t(" Usa il {toLowerCase}: {toLowerCase2}, poi {toLowerCase3}. Per la chiusura: {toLowerCase4}.", { toLowerCase: profile.tool.toLowerCase(), toLowerCase2: profile.start.toLowerCase(), toLowerCase3: profile.knead.toLowerCase(), toLowerCase4: profile.finish.toLowerCase() });
         })()
       : c.mixer === "spiral"
         ? t(" In spirale parti in prima velocità; passa in seconda solo dopo che l’impasto ha preso struttura e controlla spesso la temperatura.")
@@ -1171,14 +1191,16 @@ export function buildTimeline(c: DoughConfig, flours?: Flour[]): Stage[] {
       "bulk",
       t("Riposo in massa"),
       c.bulkHours * hour,
-      c.foldCount > 0
-        ? t("Copri l’impasto a {temp}. Durante la puntata esegui {count} {folds}, una ogni {minutes} minuti, poi lascia rilassare la massa.", {
-            temp: formatTemp(c.roomTemp, 1),
-            count: c.foldCount,
-            folds: c.foldCount === 1 ? t("piega") : t("pieghe"),
-            minutes: c.foldIntervalMinutes,
-          })
-        : t("Copri l’impasto a {formatTemp} e osserva la crescita.", { formatTemp: formatTemp(c.roomTemp, 1) }),
+      isCrispyPan
+        ? t("Rovescia sul piano leggermente unto e copri a campana a {temp} per 20–30 minuti, poi forma una palla liscia e tesa con un giro di pieghe.", { temp: formatTemp(c.roomTemp, 1) })
+        : c.foldCount > 0
+          ? t("Copri l’impasto a {temp}. Durante la puntata esegui {count} {folds}, una ogni {minutes} minuti, poi lascia rilassare la massa.", {
+              temp: formatTemp(c.roomTemp, 1),
+              count: c.foldCount,
+              folds: c.foldCount === 1 ? t("piega") : t("pieghe"),
+              minutes: c.foldIntervalMinutes,
+            })
+          : t("Copri l’impasto a {formatTemp} e osserva la crescita.", { formatTemp: formatTemp(c.roomTemp, 1) }),
     );
     for (let index = 1; index <= c.foldCount; index++) {
       const foldAt = bulkStart + index * c.foldIntervalMinutes * 60000;
@@ -1188,9 +1210,11 @@ export function buildTimeline(c: DoughConfig, flours?: Flour[]): Stage[] {
         at: new Date(foldAt).toISOString(),
         until: new Date(foldAt).toISOString(),
         detail:
-          index === c.foldCount
-            ? t("Esegui l’ultima piega con delicatezza, copri e lascia riposare fino alla fine della puntata.")
-            : t("Esegui una piega di rinforzo, copri di nuovo l’impasto e attendi il prossimo intervallo."),
+          isCrispyPan && c.foldCount === 1
+            ? t("Con mani leggermente unte o umide fai un giro di pieghe di rinforzo fino a formare una palla liscia e tesa prima del frigo.")
+            : index === c.foldCount
+              ? t("Esegui l’ultima piega con delicatezza, copri e lascia riposare fino alla fine della puntata.")
+              : t("Esegui una piega di rinforzo, copri di nuovo l’impasto e attendi il prossimo intervallo."),
       });
     }
   }
@@ -1199,7 +1223,9 @@ export function buildTimeline(c: DoughConfig, flours?: Flour[]): Stage[] {
       "cold",
       t("Metti in frigorifero"),
       c.coldHours * hour,
-      t("Riponi in un contenitore coperto a {formatTemp}, con spazio per crescere. L’impasto non si raffredda istantaneamente.", { formatTemp: formatTemp(c.fridgeTemp, 1) }),
+      isCrispyPan
+        ? t("Riponi la palla in un contenitore ermetico leggermente unto sul fondo e mettila nella parte più fredda del frigo ({formatTemp}).", { formatTemp: formatTemp(c.fridgeTemp, 1) })
+        : t("Riponi in un contenitore coperto a {formatTemp}, con spazio per crescere. L’impasto non si raffredda istantaneamente.", { formatTemp: formatTemp(c.fridgeTemp, 1) }),
     );
   const pan =
     styles.find((s) => s.id === c.styleId)?.pan || c.styleId === "padellino";
@@ -1208,9 +1234,13 @@ export function buildTimeline(c: DoughConfig, flours?: Flour[]): Stage[] {
       "proof",
       c.coldHours > 0 ? t("Fuori frigo e porziona") : t("Dividi e fai lievitare"),
       c.proofHours * hour,
-      pan
-        ? t("Dividi in {count} porzioni. Lascia rilassare, poi stendi nella teglia unta e termina l’appretto. Copri per evitare la pelle.", { count: c.count })
-        : t("Forma {count} panetti, copri e lascia rilassare a {formatTemp}. Dovranno essere estensibili e ariosi, senza collassare.", { count: c.count, formatTemp: formatTemp(c.roomTemp, 1) }),
+      isCrispyPan
+        ? c.count > 1
+          ? t("Rovescia delicatamente sul piano, dividi in {count} porzioni, fai un giro di pieghe leggero (staglio) e lascia coperto a {temp} fino al raddoppio. Se in casa fa freddo, metti in forno spento con la sola lucina accesa (pronto in circa 3 ore).", { count: c.count, temp: formatTemp(c.roomTemp, 1) })
+          : t("Rovescia delicatamente sul piano, fai un giro di pieghe leggero (staglio) e lascia coperto a {temp} fino al raddoppio. Se in casa fa freddo, metti in forno spento con la sola lucina accesa (pronto in circa 3 ore).", { temp: formatTemp(c.roomTemp, 1) })
+        : pan
+          ? t("Dividi in {count} porzioni. Lascia rilassare, poi stendi nella teglia unta e termina l’appretto. Copri per evitare la pelle.", { count: c.count })
+          : t("Forma {count} panetti, copri e lascia rilassare a {formatTemp}. Dovranno essere estensibili e ariosi, senza collassare.", { count: c.count, formatTemp: formatTemp(c.roomTemp, 1) }),
     );
   const rackLabels: Record<DoughConfig["ovenRack"], string> = {
     bottom: t("più basso"),
@@ -1222,29 +1252,33 @@ export function buildTimeline(c: DoughConfig, flours?: Flour[]): Stage[] {
   const bakeOutcome = estimateBakeOutcome(c);
   // Il preriscaldamento dipende dal forno: pochi minuti per un fornetto, quasi un’ora con il biscotto.
   const oven = ovenById(c.ovenType);
-  const preheatMinutes = Math.max(10, oven.preheat);
+  const preheatMinutes = isCrispyPan ? 30 : Math.max(10, oven.preheat);
   const where = oven.fixedRack ? "" : t(", prepara il ripiano {v}", { v: rackLabels[c.ovenRack] });
   stages.push({
     id: "preheat",
     title: t("Preriscalda il forno"),
     at: new Date(bake - preheatMinutes * 60000).toISOString(),
     until: new Date(bake).toISOString(),
-    detail: t("Imposta {formatTemp}{where} e preriscalda bene {toLowerCase}. Circa {preheatMinutes} minuti sono un promemoria: segui le indicazioni del tuo forno e del supporto.", { formatTemp: formatTemp(c.ovenTemp, 1), where, toLowerCase: bakeSurfaceLabels[c.bakeSurface].toLowerCase(), preheatMinutes }),
+    detail: isCrispyPan
+      ? t("Accendi il forno statico al massimo ({formatTemp}) 25–30 minuti prima. Ungi la teglia in ferro blu con un velo sottilissimo d’olio steso con carta assorbente anche negli angoli, senza ristagni.", { formatTemp: formatTemp(c.ovenTemp, 1) })
+      : t("Imposta {formatTemp}{where} e preriscalda bene {toLowerCase}. Circa {preheatMinutes} minuti sono un promemoria: segui le indicazioni del tuo forno e del supporto.", { formatTemp: formatTemp(c.ovenTemp, 1), where, toLowerCase: bakeSurfaceLabels[c.bakeSurface].toLowerCase(), preheatMinutes }),
   });
   stages.push({
     id: "bake",
     title: t("Si inforna!"),
     at: new Date(bake).toISOString(),
     until: new Date(bake + c.bakeMinutes * 60000).toISOString(),
-    detail: t("Cuoci circa {minutes} min a {temp}{rack}. Previsione: crosta {crust}, mollica {crumb} e fondo {base}. {tip}", {
-      minutes: c.bakeMinutes,
-      temp: formatTemp(c.ovenTemp, 1),
-      rack: oven.fixedRack ? "" : t(" sul ripiano {rack}", { rack: rackLabels[c.ovenRack] }),
-      crust: bakeOutcome.crustLabel.toLowerCase(),
-      crumb: bakeOutcome.crumbLabel.toLowerCase(),
-      base: bakeOutcome.baseLabel.toLowerCase(),
-      tip: t(styles.find((s) => s.id === c.styleId)!.tip),
-    }),
+    detail: isCrispyPan
+      ? t("Stendi su semola rimacinata sigillando i bordi coi polpastrelli (mai mattarello), scuoti l’eccesso e adagia in teglia. 1ª cottura 7–9 min sul ripiano più basso con passata; 2ª cottura 2–3 min medio-alto con mozzarella ben asciutta; subito su gratella 1–2 min. Pulisci il ferro blu a freddo solo con carta e un velo d’olio.")
+      : t("Cuoci circa {minutes} min a {temp}{rack}. Previsione: crosta {crust}, mollica {crumb} e fondo {base}. {tip}", {
+          minutes: c.bakeMinutes,
+          temp: formatTemp(c.ovenTemp, 1),
+          rack: oven.fixedRack ? "" : t(" sul ripiano {rack}", { rack: rackLabels[c.ovenRack] }),
+          crust: bakeOutcome.crustLabel.toLowerCase(),
+          crumb: bakeOutcome.crumbLabel.toLowerCase(),
+          base: bakeOutcome.baseLabel.toLowerCase(),
+          tip: t(styles.find((s) => s.id === c.styleId)!.tip),
+        }),
   });
   return stages.sort(
     (a, b) => new Date(a.at).getTime() - new Date(b.at).getTime(),

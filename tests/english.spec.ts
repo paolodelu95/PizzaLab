@@ -54,6 +54,11 @@ test("english mode also covers dialogs, pickers, the running plan and the tools"
   await page.goto("/#nuova");
   await expect(page.getByRole("heading", { name: /What pizza shall we make/ })).toBeVisible();
 
+  // Ricette pronte (Ricette di casa)
+  await page.getByRole("button", { name: /House recipes/ }).click();
+  await visit(page, "house recipes sheet", found);
+  await page.getByRole("button", { name: "Close ready recipes" }).click();
+
   // Spiegazioni «?» e pannelli di scelta: ogni finestra si legge poi si chiude.
   await page.getByRole("button", { name: /^2 Fermentation/ }).click();
   for (const tip of await page.getByRole("button", { name: "What is it?" }).all()) {
@@ -77,6 +82,8 @@ test("english mode also covers dialogs, pickers, the running plan and the tools"
   await page.getByRole("button", { name: "Schedule" }).click();
   await expect(page.getByText("DOUGH IN PROGRESS", { exact: true })).toBeVisible();
   await visit(page, "diary active", found);
+  await page.locator(".live-reschedule > summary").click();
+  await visit(page, "live reschedule", found);
   await page.getByRole("button", { name: /^In the kitchen/ }).first().click();
   await visit(page, "kitchen mode", found);
   await page.getByRole("button", { name: "Close In the kitchen" }).click();

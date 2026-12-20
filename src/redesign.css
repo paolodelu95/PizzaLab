@@ -1,0 +1,1240 @@
+/* ==========================================================================
+   PizzaLab · «Fuoco e farina» 2.0 — UI & UX polish layer
+   Caricato per ultimo dopo theme.css: eleva gerarchia, spaziature, contrasti,
+   micro-interazioni, navigazione e leggibilità su telefono, pieghevoli e desktop.
+   ========================================================================== */
+
+:root {
+  --bg: #f6f0e8;
+  --surface: #fffdf9;
+  --surface-2: #efe7db;
+  --surface-3: #e5dacb;
+  --line: #e7ddd0;
+  --line-strong: #d3c5b2;
+  --card-border: color-mix(in srgb, var(--line) 88%, transparent);
+  --card-shadow: 0 2px 10px -6px rgb(42 26 12 / 0.14), 0 1px 2px rgb(42 26 12 / 0.04);
+  --card-shadow-lg: 0 16px 36px -18px rgb(34 20 8 / 0.28), 0 2px 6px rgb(34 20 8 / 0.06);
+  --brand-glow: 0 10px 24px -10px color-mix(in srgb, var(--brand) 65%, transparent);
+  --nav-h: 64px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #13100e;
+    --surface: #1d1916;
+    --surface-2: #27221e;
+    --surface-3: #342d28;
+    --line: #302a25;
+    --line-strong: #494039;
+    --card-border: rgb(255 245 235 / 0.07);
+    --card-shadow: 0 4px 16px -8px rgb(0 0 0 / 0.65);
+    --card-shadow-lg: 0 20px 44px -18px rgb(0 0 0 / 0.85);
+    --brand-glow: 0 10px 26px -10px rgb(238 106 71 / 0.45);
+  }
+}
+
+/* ==========================================================================
+   1. Superfici, bottoni e controlli tattili
+   ========================================================================== */
+.panel,
+.adjustments,
+.journal-card,
+.flour-row,
+.recipe-sheet,
+.today-row,
+details.guide-entry {
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), transform 0.16s var(--ease);
+}
+
+.panel {
+  padding: 22px 20px;
+}
+
+@media (max-width: 380px) {
+  .panel {
+    padding: 18px 16px;
+  }
+}
+
+.section-icon {
+  background: color-mix(in srgb, var(--brand-soft) 55%, var(--surface-2));
+  color: var(--brand-ink);
+}
+
+.button {
+  transition: background 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.12s var(--ease), box-shadow 0.2s var(--ease);
+}
+.button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.button.primary {
+  box-shadow: var(--brand-glow);
+}
+.button.primary:hover:not(:disabled) {
+  background: var(--brand-strong);
+}
+.button.secondary {
+  background: var(--surface);
+  border: 1.5px solid var(--line-strong);
+}
+.button.secondary:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: color-mix(in srgb, var(--ink) 28%, var(--line-strong));
+}
+
+/* Stepper & campi più puliti */
+.stepper {
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface-2);
+  border-radius: 16px;
+  padding: 4px;
+}
+.stepper button {
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(42 26 12 / 0.08);
+  transition: transform 0.12s var(--ease), background 0.15s;
+}
+.stepper button:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.select-trigger,
+.flour-picker-trigger {
+  box-shadow: 0 1px 2px rgb(42 26 12 / 0.04);
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease), background 0.18s var(--ease);
+}
+.select-trigger:hover,
+.flour-picker-trigger:hover {
+  border-color: color-mix(in srgb, var(--brand) 65%, var(--line-strong));
+  box-shadow: 0 4px 12px -8px rgb(42 26 12 / 0.2);
+}
+
+/* ==========================================================================
+   2. Barra in alto, icona SOS chiara e navigazione in basso armoniosa
+   ========================================================================== */
+.topbar {
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+}
+
+/* SOS impasto: salvagente ambra/caldo — zero confusione con il «+» di Nuova pizza */
+.rescue-button {
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+  border: 1px solid color-mix(in srgb, var(--amber) 32%, transparent);
+  transition: background 0.18s var(--ease), transform 0.14s var(--ease);
+}
+.rescue-button:hover {
+  background: color-mix(in srgb, var(--amber-soft) 72%, var(--amber) 28%);
+}
+.rescue-button:active {
+  transform: scale(0.96);
+}
+.rescue-button.on-photo {
+  border: 1px solid rgb(255 255 255 / 0.24);
+  background: rgb(25 21 18 / 0.42);
+  color: #fff;
+}
+.rescue-button.on-photo:hover {
+  background: rgb(25 21 18 / 0.6);
+}
+
+.profile-button {
+  border: 1px solid var(--card-border);
+  transition: transform 0.14s var(--ease), background 0.18s;
+}
+.profile-button:active {
+  transform: scale(0.95);
+}
+
+/* Navigazione mobile: barra più snella e pulita, il «+» non invade più il contenuto né la barra dosi */
+.app-nav {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--line) 90%, transparent);
+  box-shadow: 0 -8px 24px -16px rgb(34 20 8 / 0.18);
+}
+
+@media (max-width: 599px) {
+  .app-nav {
+    padding: 5px calc(8px + var(--safe-r)) calc(5px + var(--safe-b)) calc(8px + var(--safe-l));
+  }
+  .app-nav-items {
+    grid-template-columns: 1fr 1fr 64px 1fr 1fr;
+    align-items: center;
+  }
+  .nav-item {
+    min-height: 52px;
+    gap: 2px;
+  }
+  .nav-item.active .nav-icon {
+    color: var(--brand);
+  }
+  .nav-item.active .nav-label {
+    color: var(--brand-ink);
+    font-weight: 700;
+  }
+  .nav-item.nav-impasto {
+    min-height: 52px;
+  }
+  .nav-item.nav-impasto .nav-icon {
+    width: 48px;
+    height: 48px;
+    margin-top: -8px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--brand) 92%, #ff936a), var(--brand));
+    color: var(--on-brand);
+    box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--brand) 78%, transparent), 0 0 0 3px var(--surface);
+    transition: transform 0.15s var(--ease), box-shadow 0.2s var(--ease);
+  }
+  .nav-item.nav-impasto:active .nav-icon {
+    transform: scale(0.94);
+  }
+  .nav-item.nav-impasto .nav-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+  /* Badge Diario posizionato con precisione: non copre mai l'icona */
+  .nav-badge {
+    top: -3px;
+    right: 8px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 10px;
+    line-height: 16px;
+    border-width: 2px;
+  }
+}
+
+/* Barra dosi rapide: capsula scura elegante con respiro netto sopra la bottom nav */
+.tab-impasto main {
+  padding-bottom: calc(var(--nav-h) + var(--safe-b) + 116px);
+}
+.mobile-dose {
+  bottom: calc(var(--nav-h) + var(--safe-b) + 12px);
+  padding: 8px 8px 8px 16px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--night) 95%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgb(255 255 255 / 0.11);
+  box-shadow: 0 18px 40px -14px rgb(15 10 6 / 0.55);
+}
+.mobile-dose > div {
+  position: relative;
+  padding-right: 6px;
+}
+.mobile-dose > div + div::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 5px;
+  bottom: 5px;
+  width: 1px;
+  background: rgb(255 255 255 / 0.1);
+}
+.mobile-dose strong {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 17.5px;
+  letter-spacing: -0.01em;
+}
+.mobile-dose button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 14px;
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--brand) 80%, transparent);
+  transition: transform 0.12s var(--ease), background 0.18s;
+}
+.mobile-dose button:active {
+  transform: scale(0.96);
+}
+@media (min-width: 600px) {
+  .mobile-dose {
+    bottom: calc(18px + var(--safe-b));
+  }
+}
+
+/* ==========================================================================
+   3. Home («Oggi») — più profondità editoriale, stessa schermata ferma su empty state
+   ========================================================================== */
+.today-hero::before {
+  background: linear-gradient(
+    180deg,
+    rgb(18 12 8 / 0.64) 0%,
+    rgb(18 12 8 / 0.08) 28%,
+    rgb(18 12 8 / 0.24) 50%,
+    rgb(16 11 8 / 0.94) 94%,
+    rgb(16 11 8 / 0.97) 100%
+  );
+}
+.today-avatar {
+  border: 1px solid rgb(255 255 255 / 0.24);
+  background: rgb(25 21 18 / 0.42);
+}
+.today-hero .button.primary {
+  box-shadow: 0 12px 28px -10px rgb(196 57 29 / 0.72);
+}
+.today-hero .button.on-photo {
+  border: 1px solid rgb(255 255 255 / 0.22);
+  background: rgb(255 255 255 / 0.16);
+}
+.today-progress i {
+  height: 5px;
+  border-radius: 999px;
+  transition: background 0.3s var(--ease);
+}
+.today-progress i.current {
+  box-shadow: 0 0 10px rgb(255 180 84 / 0.65);
+}
+@media (max-width: 599px) {
+  .today-hero {
+    padding-bottom: 22px;
+  }
+}
+
+.today-row:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--card-shadow-lg);
+}
+.today-row:active {
+  transform: scale(0.99);
+}
+.today-row-icon {
+  background: color-mix(in srgb, var(--brand-soft) 60%, var(--surface-2));
+  color: var(--brand-ink);
+}
+
+.today-list li {
+  gap: 10px;
+}
+.today-list time {
+  display: inline-grid;
+  place-items: center;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.template-cards article {
+  box-shadow: var(--card-shadow);
+  transition: transform 0.2s var(--ease);
+}
+.template-cards article:active {
+  transform: scale(0.98);
+}
+
+/* ==========================================================================
+   4. Scelta stile («Che pizza facciamo?») — schede editoriali impeccabili
+   ========================================================================== */
+.style-options {
+  grid-auto-columns: 162px;
+  gap: 11px;
+  padding: 6px var(--gutter) 12px;
+}
+.style-option {
+  min-height: 196px;
+  padding: 0 13px 13px;
+  border-radius: 20px;
+  border: 2px solid transparent;
+  box-shadow: 0 6px 18px -10px rgb(20 12 6 / 0.35);
+  transition: transform 0.18s var(--ease), border-color 0.2s var(--ease), box-shadow 0.22s var(--ease);
+}
+.style-photo {
+  transition: transform 0.45s var(--ease);
+}
+.style-option:hover .style-photo {
+  transform: scale(1.045);
+}
+.style-option::after {
+  background: linear-gradient(
+    180deg,
+    rgb(12 9 7 / 0.2) 0%,
+    rgb(12 9 7 / 0) 34%,
+    rgb(12 9 7 / 0.52) 66%,
+    rgb(12 9 7 / 0.92) 100%
+  );
+}
+.style-option strong {
+  font-size: 16.5px;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+.style-option small {
+  font-size: 12px;
+  line-height: 1.3;
+  color: rgb(255 255 255 / 0.86);
+}
+.style-pill {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(20 15 11 / 0.56);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.style-option.is-selected {
+  outline: 0;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 24%, transparent), 0 12px 26px -12px color-mix(in srgb, var(--brand) 65%, transparent);
+}
+.style-option .style-check {
+  top: 9px;
+  right: 9px;
+  width: 24px;
+  height: 24px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+}
+@media (min-width: 600px) {
+  .style-options {
+    grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+    gap: 12px;
+    padding: 4px 2px;
+  }
+  .style-option {
+    min-height: 158px;
+    padding: 0 13px 13px;
+  }
+}
+
+/* ==========================================================================
+   5. Scheda ricetta completa («Teglia croccante · Ferro blu 40×30»)
+   ========================================================================== */
+.preset-recipe-card {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(110% 90% at 100% 0%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 62%),
+    var(--surface);
+  border: 1.5px solid color-mix(in srgb, var(--brand) 32%, var(--line));
+  box-shadow: var(--card-shadow);
+}
+.preset-recipe-card.is-loaded {
+  border-color: color-mix(in srgb, var(--basil) 45%, var(--line));
+  background:
+    radial-gradient(110% 90% at 100% 0%, color-mix(in srgb, var(--basil) 12%, transparent), transparent 62%),
+    var(--surface);
+}
+.preset-recipe-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 14px;
+}
+.preset-recipe-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  justify-self: start;
+  width: fit-content;
+  margin-bottom: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.preset-recipe-card.is-loaded .preset-recipe-badge {
+  background: var(--basil-soft);
+  color: var(--basil-ink);
+}
+.preset-recipe-title {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.preset-recipe-title h3 {
+  font-size: 19px;
+  line-height: 1.15;
+}
+.preset-recipe-title p {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.preset-recipe-head .button.is-applied,
+.preset-recipe-head .button.is-applied:hover {
+  background: var(--basil-soft);
+  border: 1.5px solid color-mix(in srgb, var(--basil) 35%, transparent);
+  color: var(--basil-ink);
+  box-shadow: none;
+}
+.preset-recipe-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.preset-recipe-chips span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.preset-recipe-summary {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.preset-recipe-guide {
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+.preset-recipe-guide > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--brand-ink);
+}
+.preset-recipe-guide > summary::-webkit-details-marker,
+.preset-recipe-guide > summary::after {
+  display: none;
+  content: none;
+}
+.preset-recipe-guide > summary > span {
+  flex: 1;
+}
+.preset-caret {
+  transition: transform 0.2s var(--ease);
+}
+.preset-recipe-guide[open] .preset-caret {
+  transform: rotate(180deg);
+}
+.preset-recipe-sections {
+  display: grid;
+  gap: 16px;
+  padding-top: 10px;
+}
+.preset-section {
+  display: grid;
+  gap: 8px;
+}
+.preset-section h4 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 15.5px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.preset-section ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: recipe-step;
+  display: grid;
+  gap: 8px;
+}
+.preset-section li {
+  counter-increment: recipe-step;
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px 10px 42px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.preset-section li::before {
+  content: counter(recipe-step);
+  position: absolute;
+  left: 11px;
+  top: 10px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--brand-ink);
+}
+.preset-section li strong {
+  font-size: 14px;
+  color: var(--ink);
+}
+.preset-section li p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* ==========================================================================
+   6. QuickPlan, Stepper 4 passaggi, Simulatore cottura e Riepilogo
+   ========================================================================== */
+.quick-result {
+  padding: 18px;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.quick-phases span {
+  border: 1px solid var(--card-border);
+  font-weight: 550;
+}
+.quick-phases .phase-cold {
+  background: var(--cold-soft);
+  color: var(--cold-ink);
+  border-color: transparent;
+}
+.quick-phases .phase-oven {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  border-color: transparent;
+}
+.quick-phases .phase-hydration {
+  background: var(--basil-soft);
+  color: var(--basil-ink);
+  border-color: transparent;
+}
+.quick-doses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  padding: 13px 15px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+}
+@media (min-width: 480px) {
+  .quick-doses {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+.quick-doses dt {
+  font-weight: 650;
+  text-transform: uppercase;
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+}
+.quick-doses dd {
+  font-size: 20px;
+  line-height: 1.15;
+}
+.quick-extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.quick-extras b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.quick-customize {
+  border-color: var(--card-border);
+  box-shadow: var(--card-shadow);
+  transition: border-color 0.18s var(--ease), background 0.18s var(--ease);
+}
+.quick-customize:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+.quick-customize > svg:first-child {
+  color: var(--brand);
+}
+
+/* Stepper 4 passaggi */
+.planner-steps {
+  padding: 5px;
+  border-radius: 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--card-border);
+}
+.planner-steps button {
+  min-height: 60px;
+  border-radius: 15px;
+}
+.planner-steps button.active {
+  box-shadow: 0 4px 14px -8px rgb(42 26 12 / 0.25), 0 1px 2px rgb(42 26 12 / 0.06);
+}
+
+/* Simulatore cottura: atmosfera brace più ricca */
+.bake-prediction-window {
+  background:
+    radial-gradient(110% 75% at 96% 0%, rgb(238 106 71 / 0.26), transparent 56%),
+    radial-gradient(90% 70% at 0% 100%, rgb(255 180 84 / 0.1), transparent 58%),
+    var(--night);
+  border: 1px solid rgb(255 255 255 / 0.09);
+  box-shadow: var(--card-shadow-lg);
+}
+.prediction-result {
+  border: 1px solid rgb(255 255 255 / 0.08);
+  padding: 12px;
+}
+.surface-options button {
+  transition: border-color 0.18s var(--ease), background 0.18s var(--ease), transform 0.12s var(--ease);
+}
+.surface-options button:active {
+  transform: scale(0.96);
+}
+
+/* Scheda ricetta (Riepilogo) — aspetto editoriale da laboratorio */
+.recipe-sheet {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 20px;
+}
+.recipe-sheet::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--brand), var(--amber));
+}
+.flour-total {
+  background:
+    radial-gradient(100% 90% at 100% 0%, rgb(238 106 71 / 0.2), transparent 62%),
+    var(--night);
+  border: 1px solid rgb(255 255 255 / 0.08);
+}
+.summary-facts > div {
+  border: 1px solid var(--card-border);
+}
+.timeline-item strong {
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   7. Dispensa (Farine), Diario, Impara, Profilo e «In cucina»
+   ========================================================================== */
+/* Farine: via la sottolineatura tratteggiata; caret pulito + sfumatura scroll chip */
+.flour-main .text-button {
+  text-decoration: none;
+  gap: 6px;
+}
+.flour-name-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.flour-name-caret {
+  width: 16px;
+  height: 16px;
+  color: var(--ink-3);
+  transition: transform 0.2s var(--ease), color 0.18s;
+}
+.flour-name-toggle[aria-expanded="true"] .flour-name-caret {
+  transform: rotate(180deg);
+  color: var(--brand);
+}
+.flour-row:hover {
+  border-color: var(--line-strong);
+}
+.filter-chips {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 26px), transparent 100%);
+  padding-right: 28px;
+}
+@media (min-width: 900px) {
+  .filter-chips {
+    -webkit-mask-image: none;
+    mask-image: none;
+    padding-right: 0;
+  }
+}
+
+/* Diario: schede tab coerenti con il segmented control di Dispensa */
+.diary-tabs {
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--card-border);
+}
+.diary-tabs button {
+  border-radius: 12px;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+.diary-tabs button.selected {
+  box-shadow: 0 2px 6px rgb(42 26 12 / 0.1);
+}
+.active-dough-head {
+  background:
+    radial-gradient(100% 100% at 100% 0%, rgb(238 106 71 / 0.24), transparent 60%),
+    var(--night);
+}
+.tool-button {
+  border: 1px solid color-mix(in srgb, var(--brand) 22%, transparent);
+}
+
+/* In cucina: leggibilità massima a mani sporche */
+.kitchen-weigh {
+  padding: 16px;
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+}
+.kitchen-weigh li {
+  transition: opacity 0.2s var(--ease);
+}
+.kitchen-weigh li.weighed {
+  opacity: 0.56;
+}
+.guided-timer {
+  background:
+    radial-gradient(110% 90% at 50% 0%, rgb(238 106 71 / 0.24), transparent 65%),
+    var(--night);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: var(--card-shadow-lg);
+}
+.guided-timer.ringing {
+  border-color: var(--night-accent);
+  box-shadow: 0 0 0 4px rgb(255 180 84 / 0.3), var(--card-shadow-lg);
+}
+
+/* Bottom sheets e modali */
+.flour-picker-sheet {
+  border: 1px solid var(--card-border);
+}
+.rescue-issues button {
+  transition: background 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease), transform 0.12s var(--ease);
+}
+.rescue-issues button:active {
+  transform: scale(0.96);
+}
+
+/* ==========================================================================
+   8. Pulsante & pannello «Ricette di casa»
+   ========================================================================== */
+.create-heading {
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 14px;
+}
+.presets-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px 0 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid color-mix(in srgb, var(--brand) 35%, var(--line));
+  color: var(--brand-ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: var(--card-shadow);
+  transition: background 0.16s var(--ease), border-color 0.16s var(--ease), transform 0.12s var(--ease);
+}
+.presets-trigger:hover {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+}
+.presets-trigger:active {
+  transform: scale(0.97);
+}
+.presets-trigger small {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.presets-sheet-list {
+  display: grid;
+  gap: 10px;
+  padding: 6px 16px calc(20px + var(--safe-b));
+  overflow-y: auto;
+}
+.preset-sheet-item {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px 10px 10px;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  border: 1px solid var(--card-border);
+  text-align: left;
+  color: var(--ink);
+  transition: background 0.16s var(--ease), border-color 0.16s var(--ease), transform 0.12s var(--ease);
+}
+.preset-sheet-item:hover {
+  background: var(--surface);
+  border-color: var(--brand);
+}
+.preset-sheet-item:active {
+  transform: scale(0.985);
+}
+.preset-sheet-item img {
+  width: 74px;
+  height: 74px;
+  border-radius: 13px;
+  object-fit: cover;
+}
+.preset-sheet-item > span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.preset-sheet-item strong {
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.preset-sheet-item small {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  line-height: 1.35;
+}
+.preset-sheet-item em {
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--brand-ink);
+}
+.preset-sheet-item > svg {
+  color: var(--ink-3);
+}
+
+/* ==========================================================================
+   9. Ricalcolo in corsa (Diario attivo + «In cucina») + ritardo nella Home
+   ========================================================================== */
+.today-hero h1 small.is-late {
+  color: #ff9c78;
+}
+
+.live-reschedule {
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  border: 1.5px solid var(--line);
+  overflow: hidden;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+.live-reschedule.is-overdue {
+  border-color: color-mix(in srgb, var(--amber) 60%, var(--line));
+  background: color-mix(in srgb, var(--amber-soft) 45%, var(--surface));
+}
+.live-reschedule > summary {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  cursor: pointer;
+  list-style: none;
+}
+.live-reschedule > summary::-webkit-details-marker {
+  display: none;
+}
+.live-reschedule-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+}
+.live-reschedule-head {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.live-reschedule-head strong {
+  font-size: 15px;
+  color: var(--ink);
+  line-height: 1.25;
+}
+.live-reschedule-head small {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  line-height: 1.35;
+}
+.live-reschedule-body {
+  display: grid;
+  gap: 14px;
+  padding: 4px 14px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.reschedule-stage-pills,
+.reschedule-when {
+  display: grid;
+  gap: 8px;
+}
+.reschedule-stage-pills > span,
+.reschedule-when > span {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.reschedule-stage-pills > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.reschedule-stage-pills button {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.reschedule-stage-pills button small {
+  font-size: 11.5px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.reschedule-stage-pills button.selected {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+.reschedule-stage-pills button.selected small {
+  color: color-mix(in srgb, var(--bg) 75%, transparent);
+}
+
+.reschedule-offsets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.reschedule-offsets button {
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.reschedule-offsets button.selected {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
+}
+
+.reschedule-ontime {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--basil-soft);
+  color: var(--basil-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.reschedule-results {
+  display: grid;
+  gap: 10px;
+}
+.reschedule-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.reschedule-delta.late {
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+}
+.reschedule-delta.early {
+  background: var(--cold-soft);
+  color: var(--cold-ink);
+}
+.reschedule-options {
+  display: grid;
+  gap: 10px;
+}
+@media (min-width: 720px) {
+  .reschedule-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.reschedule-option {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1.5px solid var(--card-border);
+}
+.reschedule-option > .button {
+  margin-top: auto;
+  align-self: flex-start;
+}
+.reschedule-option.is-recommended {
+  border-color: color-mix(in srgb, var(--brand) 48%, var(--line));
+  box-shadow: var(--card-shadow);
+}
+.reschedule-option-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.reschedule-option-head strong {
+  font-family: var(--display);
+  font-size: 16.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.reschedule-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 700;
+}
+.reschedule-option.is-recommended .reschedule-badge {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+.reschedule-option > p {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.reschedule-changes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.reschedule-changes li {
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.reschedule-temp-tip,
+.reschedule-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.reschedule-temp-tip {
+  background: var(--cold-soft);
+  color: var(--cold-ink);
+}
+.reschedule-warning {
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+}
+.reschedule-option .button {
+  margin-top: auto;
+  justify-self: start;
+}
+
+/* Banner ricalcolo in «In cucina» */
+.kitchen-reschedule {
+  display: grid;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: var(--r-lg);
+  background: var(--amber-soft);
+  border: 1px solid color-mix(in srgb, var(--amber) 38%, transparent);
+  color: var(--amber-ink);
+}
+.kitchen-reschedule-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.kitchen-reschedule-head svg {
+  width: 19px;
+  height: 19px;
+  margin-top: 1px;
+}
+.kitchen-reschedule-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Micro-transizione morbida all'apertura delle schermate */
+@keyframes view-rise {
+  from {
+    opacity: 0.72;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .planner-fields > .panel,
+  .quick-plan,
+  .preset-recipe-card,
+  .journal-card {
+    animation: view-rise 0.22s var(--ease);
+  }
+}
+

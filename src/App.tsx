@@ -118,9 +118,11 @@ import { LateStartDialog } from "./components/LateStartDialog";
 import { SelectSheet } from "./components/SelectSheet";
 import { HelpTip } from "./components/HelpTip";
 import { SupportCard } from "./components/SupportCard";
+import { PresetRecipeCard, PresetRecipesSheet } from "./components/PresetRecipeCard";
+import { applyPresetRecipe, presetForStyle, presetRecipes, type PresetRecipe } from "./data/presetRecipes";
 import pizzaLabLogo from "./assets/pizzalab-logo.png";
 
-const APP_VERSION = "0.28.0";
+const APP_VERSION = "0.29.0";
 type Tab = "oggi" | "impasto" | "farine" | "madre" | "diario" | "guida" | "profilo";
 /** Farine, lievito madre e condimenti stanno insieme nella «Dispensa». */
 const pantryTabs = [
@@ -154,15 +156,18 @@ const styleTaglines: Record<string, string> = {
   contemporanea: msg("Alta e ariosa"),
   romana: msg("Sottile e croccante"),
   teglia: msg("Da condividere"),
+  "teglia-croccante": msg("Croccante in ferro blu"),
   pala: msg("Leggera e croccante"),
   padellino: msg("Soffice e dorata"),
   focaccia: msg("Soffice e oliata"),
   "focaccia-barese": msg("Pomodorini e olive"),
+  "focaccia-genovese": msg("Buchi e salamoia"),
   "new-york": msg("Grande e pieghevole"),
   detroit: msg("Alta, bordi croccanti"),
   pinsa: msg("Ovale e leggera"),
   sfincione: msg("Alta e soffice"),
   "tonda-casa": msg("Ideale per iniziare"),
+  "in-giornata": msg("8 ore, zero frigo"),
 };
 const fmt = (n: number, digits = 0) =>
   n.toLocaleString(locale(), { maximumFractionDigits: digits });
@@ -190,6 +195,7 @@ export default function App() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [tutorialOpen, setTutorialOpen] = useState(false);
   const [rescueOpen, setRescueOpen] = useState(false);
+  const [presetsOpen, setPresetsOpen] = useState(false);
   const [kitchenId, setKitchenId] = useState<string | null>(null);
   const [shareFor, setShareFor] = useState<Recipe | null>(null);
   const [exactPrompt, setExactPrompt] = useState(false);
@@ -459,6 +465,17 @@ export default function App() {
   function changeStyle(id: string) {
     const next = normalizePlanning(withStyleFlour(withStyle(c, id)));
     setState((s) => ({ ...s, config: next }));
+  }
+  function loadPreset(preset: PresetRecipe) {
+    const next = applyPresetRecipe(preset, c, Date.now());
+    setState((s) => ({ ...s, config: next, draftUsed: false }));
+    setEditingId(null);
+    setRecipeName(t(preset.name));
+    setMessage(
+      preset.id === "teglia-croccante-ferro-blu"
+        ? t("Ricetta «{name}» caricata: dosi, tempi, Frusta K e cottura sono pronti.", { name: t(preset.name) })
+        : t("Ricetta «{name}» caricata: dosi, tempi e cottura sono pronti.", { name: t(preset.name) }),
+    );
   }
   /**
    * Una pizza nuova riparte dai valori dello stile e da date future: lievitazione, pieghe, preimpasti,
@@ -1220,6 +1237,15 @@ export default function App() {
                   <span className="eyebrow">{editingId ? t("Modifica") : t("Nuova pizza")}</span>
                   <h1>{t("Che pizza facciamo?")}</h1>
                 </div>
+                <button
+                  type="button"
+                  className="presets-trigger"
+                  onClick={() => setPresetsOpen(true)}
+                >
+                  <Sparkle weight="fill" aria-hidden="true" />
+                  <span>{t("Ricette di casa")}</span>
+                  <small>{presetRecipes.length}</small>
+                </button>
               </div>
               <section className="style-section">
                 <p className="style-hint">{t("Tocca uno stile: dosi e tempi si impostano da soli.")}</p>
@@ -1235,6 +1261,7 @@ export default function App() {
                       <img className="style-photo" src={stylePhoto(s.id)} alt="" loading="lazy" />
                       <strong>{t(s.name)}</strong>
                       <small>{t(styleTaglines[s.id] ?? (s.pan ? "Da condividere" : "Il grande classico"))}</small>
+                      <span className="style-pill" aria-hidden="true">{s.hydration}%</span>
                       {c.styleId === s.id && (
                         <CheckCircle className="style-check" weight="fill" />
                       )}
@@ -1242,6 +1269,13 @@ export default function App() {
                   ))}
                 </div>
               </section>
+              {presetForStyle(c.styleId) && (
+                <PresetRecipeCard
+                  preset={presetForStyle(c.styleId)!}
+                  config={c}
+                  onApply={loadPreset}
+                />
+              )}
                 </>
               )}
               {plannerStage === "quick" && (
@@ -1713,7 +1747,13 @@ export default function App() {
                           />
                           <NumberField
                             label={t("Zucchero sulla farina")}
-                            hint={recommended.sugar ? t("Consigliato: {fmt}%", { fmt: fmt(recommended.sugar, 1) }) : t("Questo stile non lo prevede")}
+                            hint={
+                              c.styleId === "teglia-croccante"
+                                ? t("Consigliato: {fmt}% (miele nella Teglia croccante)", { fmt: fmt(recommended.sugar, 1) })
+                                : recommended.sugar
+                                  ? t("Consigliato: {fmt}%", { fmt: fmt(recommended.sugar, 1) })
+                                  : t("Questo stile non lo prevede")
+                            }
                             value={c.sugar}
                             onChange={(v) => update("sugar", v)}
                             min={0}
@@ -2108,6 +2148,13 @@ export default function App() {
                       </div>
                     </section>
                   )}
+                  {plannerStage === "summary" && presetForStyle(c.styleId) && (
+                    <PresetRecipeCard
+                      preset={presetForStyle(c.styleId)!}
+                      config={c}
+                      onApply={loadPreset}
+                    />
+                  )}
                   {plannerStage === "summary" && result.ok && (
                     <details className="panel summary-toppings">
                       <summary>
@@ -2271,7 +2318,7 @@ export default function App() {
                               ? [[t("Olio"), result.oil, 1]]
                               : []),
                             ...(result.sugar > 0
-                              ? [[t("Zucchero"), result.sugar, 1]]
+                              ? [[c.styleId === "teglia-croccante" ? t("Miele") : t("Zucchero"), result.sugar, 1]]
                               : []),
                             ...(result.malt > 0
                               ? [[t("Malto"), result.malt, 1]]
@@ -2638,6 +2685,11 @@ export default function App() {
       )}
       {tutorialOpen && ready && <Onboarding onClose={closeTutorial} />}
       <RescueSheet open={rescueOpen} onClose={closeRescue} />
+      <PresetRecipesSheet
+        open={presetsOpen}
+        onSelect={loadPreset}
+        onClose={() => setPresetsOpen(false)}
+      />
       {shareFor && (
         <ShareSheet
           name={shareFor.name}
@@ -2650,10 +2702,16 @@ export default function App() {
       {kitchenRecipe && (
         <KitchenMode
           title={kitchenRecipe.name}
+          config={kitchenRecipe.config}
+          flours={flours}
           stages={buildTimeline(kitchenRecipe.config, flours)}
           items={kitchenResult?.ok ? buildScaleItems(kitchenRecipe.config, kitchenResult) : []}
           completed={kitchenRecipe.completedStages}
           onStageDone={(stageId) => editRecipe(kitchenRecipe.id, { completedStages: [...new Set([...kitchenRecipe.completedStages, stageId])] })}
+          onReschedule={(nextConfig, summary) => {
+            editRecipe(kitchenRecipe.id, { config: nextConfig });
+            setMessage(summary);
+          }}
           onClose={() => setKitchenId(null)}
         />
       )}

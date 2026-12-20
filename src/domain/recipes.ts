@@ -44,6 +44,9 @@ export function yeastLabel(yeast: Recipe["config"]["yeast"]) {
 }
 
 export function buildScaleItems(config: Recipe["config"], result: GoodResult): ScaleItem[] {
+  const isCrispyPan = config.styleId === "teglia-croccante";
+  const firstWater = Math.round(result.waterToWeigh * (210 / 260));
+  const restWater = Math.max(0, Math.round(result.waterToWeigh - firstWater));
   return [
     ...result.mainFlourBreakdown.map((item) => ({
       label: item.name,
@@ -58,12 +61,26 @@ export function buildScaleItems(config: Recipe["config"], result: GoodResult): S
       grams: result.waterToWeigh,
       note: config.autolyse
         ? t("{water} nell’autolisi e {reserve} di riserva.", { water: formatWeight(result.autolyse.water), reserve: formatWeight(result.autolyse.reservedWater) })
+        : isCrispyPan && restWater > 0
+          ? t("Fredda di frigo: {first} subito + {rest} a piccoli sorsi dopo il sale.", { first: formatWeight(firstWater), rest: formatWeight(restWater) })
+          : undefined,
+    },
+    {
+      label: yeastLabel(config.yeast),
+      grams: result.yeast,
+      note: isCrispyPan && config.yeast === "fresh"
+        ? t("Se in casa hai 19–20 °C sali a {cold}.", { cold: formatWeight(result.yeast * 1.2, 1) })
         : undefined,
     },
-    { label: yeastLabel(config.yeast), grams: result.yeast },
     { label: t("Sale"), grams: result.salt },
     ...(result.oil > 0 ? [{ label: t("Olio"), grams: result.oil }] : []),
-    ...(result.sugar > 0 ? [{ label: t("Zucchero"), grams: result.sugar }] : []),
+    ...(result.sugar > 0
+      ? [{
+          label: isCrispyPan ? t("Miele") : t("Zucchero"),
+          grams: result.sugar,
+          note: isCrispyPan ? t("Circa mezzo cucchiaino per teglia.") : undefined,
+        }]
+      : []),
     ...(result.malt > 0 ? [{ label: t("Malto"), grams: result.malt }] : []),
   ];
 }

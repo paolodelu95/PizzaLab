@@ -10,15 +10,18 @@ L’indirizzo di origine è `https://images.unsplash.com/photo-<id>`.
 | contemporanea | 1608562099373-69dd6b715cd9 |
 | romana | 1513104890138-7c749659a591 |
 | teglia | 1609501677229-6de2950fc6e7 |
+| teglia-croccante | Generata per PizzaLab (teglia in ferro blu) |
 | pala | 1638981367648-d4909c40ab16 |
 | padellino | 1571997478779-2adcbbe9ab2f |
 | focaccia | 1767065887161-36982570167d |
 | focaccia-barese | 1619452357216-e88ca8119eeb |
+| focaccia-genovese | Generata per PizzaLab (focaccia con salamoia) |
 | new-york | 1707274244494-adf0852ade21 |
 | detroit | 1646851035330-f35fa5b44beb |
 | pinsa | 1630940466901-f89d2b6cd8bf |
 | sfincione | 1605466237763-652c555c60bc |
 | tonda-casa | 1682264788192-9abdec90c425 |
+| in-giornata | Generata per PizzaLab (margherita in giornata) |
 | hero-fire | 1622880833523-7cf1c0bd4296 |
 | hero-dough | 1537734796389-e1fc293cf856 |
 | dough-dark | 1598634549802-dcc558705f19 |

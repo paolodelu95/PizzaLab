@@ -1,9 +1,10 @@
-import { ArrowLeft, Check, CheckCircle, Circle, Clock, CookingPot, Fire, Pause, Play, Snowflake, Thermometer, X } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowLeft, Check, CheckCircle, Circle, Clock, CookingPot, Fire, Pause, Play, Snowflake, Thermometer, X } from "@phosphor-icons/react";
 import { Capacitor } from "@capacitor/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { durationLabel } from "../domain/duration";
+import { recalculateFromStage } from "../domain/liveReschedule";
 import type { ScaleItem } from "../domain/recipes";
-import type { Stage } from "../domain/types";
+import type { DoughConfig, Flour, Stage } from "../domain/types";
 import { locale, msg, t } from "../i18n";
 import { useCloseOnBack } from "../services/backNavigation";
 import { cancelTimerAlert, scheduleTimerAlert } from "../services/notifications";
@@ -59,17 +60,23 @@ function timerSeconds(stages: Stage[], index: number) {
  */
 export function KitchenMode({
   title,
+  config,
+  flours,
   stages,
   items,
   completed,
   onStageDone,
+  onReschedule,
   onClose,
 }: {
   title: string;
+  config?: DoughConfig;
+  flours?: Flour[];
   stages: Stage[];
   items: ScaleItem[];
   completed: string[];
   onStageDone: (stageId: string) => void;
+  onReschedule?: (nextConfig: DoughConfig, summary: string) => void;
   onClose: () => void;
 }) {
   useCloseOnBack(true, onClose);
@@ -134,6 +141,19 @@ export function KitchenMode({
   const next = stages[index + 1];
   const wait = (new Date(stage.at).getTime() - now) / 3600000;
   const advice = driftAdvice[drift];
+  const offSchedule =
+    Boolean(config && onReschedule) &&
+    stage.id !== "bake" &&
+    !completed.includes(stage.id) &&
+    Math.abs(wait) >= 25 / 60;
+  const kitchenPlan = useMemo(
+    () =>
+      offSchedule && config
+        ? recalculateFromStage(config, stage.id, now, flours)
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [offSchedule, config, stage.id, flours],
+  );
 
   return (
     <div className="focus-overlay kitchen-mode" role="dialog" aria-label={t("In cucina")}>
@@ -170,6 +190,39 @@ export function KitchenMode({
           </div>
         </div>
         <p className="guided-detail">{stage.detail}</p>
+
+        {kitchenPlan && kitchenPlan.options.length > 0 && onReschedule && (
+          <section className="kitchen-reschedule" aria-label={t("Ricalcola da adesso")}>
+            <div className="kitchen-reschedule-head">
+              <ArrowClockwise weight="bold" />
+              <span>
+                {kitchenPlan.status === "late"
+                  ? t("Sei in ritardo di {time} su questa fase: vuoi ricalcolare il resto?", { time: durationLabel(Math.abs(kitchenPlan.deltaHours)) })
+                  : t("Sei in anticipo di {time} su questa fase: vuoi ricalcolare il resto?", { time: durationLabel(Math.abs(kitchenPlan.deltaHours)) })}
+              </span>
+            </div>
+            <div className="kitchen-reschedule-actions">
+              {kitchenPlan.options.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className={`button small ${opt.recommended ? "primary" : "secondary"}`}
+                  onClick={() =>
+                    onReschedule(
+                      opt.config,
+                      t("Piano ricalcolato da «{stage}» ({choice}): orari e promemoria aggiornati.", {
+                        stage: stage.title,
+                        choice: opt.title.toLowerCase(),
+                      }),
+                    )
+                  }
+                >
+                  {opt.title}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
         {index === weighIndex && items.length > 0 && (
           <section className="kitchen-weigh" aria-label={t("Ingredienti da pesare")}>

@@ -1,7 +1,7 @@
 import { locale, t, msg } from "../i18n";
 import { strengthText } from "../domain/flourStrength";
 import { useState } from 'react';
-import { ArrowUpRight, Check, MagnifyingGlass, Plus, Grains as Wheat } from '@phosphor-icons/react';
+import { ArrowUpRight, CaretDown, Check, MagnifyingGlass, Plus, Grains as Wheat } from '@phosphor-icons/react';
 import type { Flour } from '../domain/types';
 import { NumberField } from './Fields';
 import { SelectSheet } from './SelectSheet';
@@ -28,7 +28,7 @@ export function FlourLibrary({flours,onSelect,onAdd,selectedId}: {flours:Flour[]
       <button className="button primary" type="submit">{t("Aggiungi al catalogo")}</button>
     </form>}
     <div className="flour-list">{filtered.map(f=><article className="flour-row" key={f.id}>
-      <div className={`flour-avatar ${f.glutenFree?'gluten-free':''}`}><Wheat size={26}/></div><div className="flour-main"><span className="eyebrow">{t(f.brand)}</span><h3><button className="text-button" aria-expanded={expanded===f.id} onClick={()=>setExpanded(expanded===f.id?null:f.id)}>{t(f.name)}</button></h3><p>{t("Tipo")} {t(f.type)} {f.glutenFree&&t("· Senza glutine")} {!f.usable&&t("· Solo consultazione")}</p></div>
+      <div className={`flour-avatar ${f.glutenFree?'gluten-free':''}`}><Wheat size={26}/></div><div className="flour-main"><span className="eyebrow">{t(f.brand)}</span><h3><button className="text-button flour-name-toggle" aria-expanded={expanded===f.id} onClick={()=>setExpanded(expanded===f.id?null:f.id)}><span>{t(f.name)}</span><CaretDown className="flour-name-caret" aria-hidden="true" /></button></h3><p>{t("Tipo")} {t(f.type)} {f.glutenFree&&t("· Senza glutine")} {!f.usable&&t("· Solo consultazione")}</p></div>
       <div className="flour-stat"><small>{f.wEstimate&&!f.w?t("W STIMATO"):t("FORZA")}</small><strong>{(()=>{const s=strengthText(f);return s?(s.estimated?`≈ ${s.text}`:s.text):'n.d.';})()}</strong><span>W</span></div>
       <div className="flour-stat protein"><small>{t("PROTEINE")}</small><strong>{f.protein!==null?`${f.protein.toLocaleString(locale())}%`:'n.d.'}</strong><span>{f.proteinBasis.includes('secca')?t("su s.s."):t("dichiarate")}</span></div>
       <button className={`button ${selectedId===f.id?'selected':'secondary'} use-flour`} disabled={!f.usable} onClick={()=>onSelect(f)}>{selectedId===f.id?<><Check/> {t("Scelta")}</>:t("Usa")}</button>

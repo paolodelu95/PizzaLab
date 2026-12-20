@@ -1,5 +1,5 @@
 import { t, msg } from "../i18n";
-import { FirstAid, Warning, X } from "@phosphor-icons/react";
+import { FirstAid, Lifebuoy, Warning, X } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 
 const fixes = {
@@ -55,7 +55,7 @@ export function DoughRescue() {
 export function RescueButton({ className = "", onClick }: { className?: string; onClick: () => void }) {
   return (
     <button className={`rescue-button ${className}`} aria-label={t("Pronto soccorso impasto")} title={t("Pronto soccorso impasto")} onClick={onClick}>
-      <FirstAid weight="bold" />
+      <Lifebuoy weight="bold" />
       <span>{t("SOS impasto")}</span>
     </button>
   );

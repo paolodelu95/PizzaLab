@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { defaultConfig } from "./styles";
 import { buildTimeline, calculate } from "./calculator";
-import { canStartPlan, keepMealTimeFromNow, recipeStatus, shiftPlanToNow, startTiming } from "./recipes";
+import { buildScaleItems, canStartPlan, keepMealTimeFromNow, recipeStatus, shiftPlanToNow, startTiming } from "./recipes";
+import { catalog } from "../data/catalog";
+import { applyPresetRecipe, presetForStyle } from "../data/presetRecipes";
 import type { Recipe } from "./types";
 
 const now = new Date("2026-09-27T12:00:00").getTime();
@@ -67,5 +69,40 @@ describe("starting a plan", () => {
   it("refuses to keep dinner when too little time is left", () => {
     const kept = keepMealTimeFromNow(plan, new Date(plan.bakeAt).getTime() - 60 * 60000);
     expect(kept.ok).toBe(false);
+  });
+});
+
+describe("crispy pan preset recipe", () => {
+  it("reproduces the 40x30 blue-steel crispy pan doses and scales cleanly to 2 trays", () => {
+    const preset = presetForStyle("teglia-croccante");
+    expect(preset).toBeDefined();
+    const cfg = applyPresetRecipe(preset!, defaultConfig(), now);
+    const res = calculate(cfg, catalog);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(Math.round(res.flour)).toBe(350);
+    expect(Math.round(res.firstFlour)).toBe(250);
+    expect(Math.round(res.secondFlour)).toBe(100);
+    expect(Math.round(res.water)).toBe(260);
+    expect(Number(res.yeast.toFixed(1))).toBe(2.5);
+    expect(Number(res.salt.toFixed(1))).toBe(7);
+    expect(Math.round(res.oil)).toBe(10);
+    expect(Number(res.sugar.toFixed(1))).toBe(2);
+    expect(res.hours).toBe(20);
+
+    const scale = buildScaleItems(cfg, res);
+    expect(scale.some((item) => item.label === "Miele")).toBe(true);
+    expect(scale.find((item) => item.label === "Acqua da aggiungere")?.note).toContain("210 g");
+    expect(scale.find((item) => item.label === "Acqua da aggiungere")?.note).toContain("50 g");
+
+    const stages = buildTimeline(cfg, catalog);
+    expect(stages.find((s) => s.id === "mix")?.detail).toContain("frusta k");
+    expect(stages.find((s) => s.id === "bake")?.detail).toContain("gratella");
+
+    const twoTrays = calculate({ ...cfg, count: 2 }, catalog);
+    expect(twoTrays.ok).toBe(true);
+    if (!twoTrays.ok) return;
+    expect(Math.round(twoTrays.flour)).toBe(700);
+    expect(Math.round(twoTrays.water)).toBe(520);
   });
 });
