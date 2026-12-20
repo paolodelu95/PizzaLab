@@ -122,7 +122,7 @@ import { PresetRecipeCard, PresetRecipesSheet } from "./components/PresetRecipeC
 import { applyPresetRecipe, presetForStyle, presetRecipes, type PresetRecipe } from "./data/presetRecipes";
 import pizzaLabLogo from "./assets/pizzalab-logo.png";
 
-const APP_VERSION = "0.30.0";
+const APP_VERSION = "0.30.1";
 type Tab = "oggi" | "impasto" | "farine" | "madre" | "diario" | "guida" | "profilo";
 /** Farine, lievito madre e condimenti stanno insieme nella «Dispensa». */
 const pantryTabs = [

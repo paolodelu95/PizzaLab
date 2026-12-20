@@ -1,8 +1,9 @@
-import { ArrowRight, Bell, BookmarkSimple, CalendarCheck, Clock, Drop, Fire, SlidersHorizontal, Snowflake, Warning } from "@phosphor-icons/react";
+import { ArrowRight, Bell, BookmarkSimple, CalendarCheck, Clock, Fire, SlidersHorizontal, Snowflake, Warning } from "@phosphor-icons/react";
+import { stylePhoto } from "../data/photos";
 import { durationLabel } from "../domain/duration";
 import { countForPeople, type StartTiming } from "../domain/recipes";
 import type { calculate } from "../domain/calculator";
-import { localDateTime } from "../domain/styles";
+import { localDateTime, styles } from "../domain/styles";
 import type { DoughConfig, Stage } from "../domain/types";
 import { locale, t, tn } from "../i18n";
 import { formatTemp, formatWeight } from "../services/units";
@@ -37,7 +38,6 @@ function quickMealSlots(now: number) {
   };
   const slots: { id: string; label: string; sub: string; iso: string; ms: number }[] = [];
 
-  // Stasera alle 20:00 se mancano almeno 8,5 ore (es. mattina)
   const tonight = make(0, 20);
   if (tonight.ms - now >= 8.5 * 3600000) {
     slots.push({ id: "tonight", label: t("Stasera"), sub: "20:00", iso: tonight.iso, ms: tonight.ms });
@@ -61,7 +61,6 @@ function quickMealSlots(now: number) {
     ms: inTwoDays.ms,
   });
 
-  // Sabato sera se non è già tra le prime scelte
   const daysToSat = (6 - base.getDay() + 7) % 7;
   if (daysToSat >= 3) {
     const sat = make(daysToSat, 20);
@@ -118,6 +117,7 @@ export function QuickPlan({
   const mealSlots = quickMealSlots(now);
   const bakeMs = new Date(c.bakeAt).getTime();
   const compactSteps = previewStages(timeline);
+  const styleName = styles.find((s) => s.id === c.styleId)?.name ?? "Pizza";
 
   const quantitySummary = isPan
     ? `${tn(c.count, "{count} teglia", "{count} teglie")} · ${c.panShape === "round" ? `Ø ${c.panDiameter} cm` : `${c.panWidth}×${c.panLength} cm`}`
@@ -192,10 +192,10 @@ export function QuickPlan({
         </div>
       </div>
 
-      {/* PASSO 3: Piano pronto, tabella di marcia e avvio */}
+      {/* PASSO 3: Card protagonista con foto della pizza scelta, pesi gerarchici e progressione */}
       <div id="quick-step-3" className="panel quick-step-card quick-step-launch">
         <div className="quick-step-head">
-          <span className="quick-step-num" aria-hidden="true">3</span>
+          <span className="quick-step-num is-final" aria-hidden="true">3</span>
           <div>
             <h3>{t("Il tuo piano è pronto")}</h3>
             <p>
@@ -211,6 +211,16 @@ export function QuickPlan({
         {ok ? (
           <>
             <div className="quick-result">
+              <div className="quick-hero-style">
+                <img src={stylePhoto(c.styleId)} alt="" />
+                <div>
+                  <strong>{t(styleName)}</strong>
+                  <span>
+                    {quantitySummary} · {c.hydration.toLocaleString(locale(), { maximumFractionDigits: 1 })}% · {formatTemp(c.ovenTemp)}
+                  </span>
+                </div>
+              </div>
+
               <div className="quick-window-pair">
                 <div className="quick-start">
                   <Clock weight="duotone" />
@@ -232,6 +242,7 @@ export function QuickPlan({
                 <ol className="quick-mini-timeline" aria-label={t("Anteprima delle fasi")}>
                   {compactSteps.map((stage) => (
                     <li key={stage.id} className={stage.id === "cold" ? "is-cold" : stage.id === "bake" ? "is-bake" : ""}>
+                      <i className="timeline-node" aria-hidden="true" />
                       <time>
                         {shortClock(stage.at)}
                         <small>{shortDay(stage.at, now)}</small>
@@ -246,24 +257,21 @@ export function QuickPlan({
                 <span className="phase-warm"><b>{durationLabel(c.bulkHours)}</b> {t("fuori frigo")}</span>
                 {c.coldHours > 0 && <span className="phase-cold"><Snowflake weight="duotone" /> <b>{durationLabel(c.coldHours)}</b> {t("in frigo")}</span>}
                 <span className="phase-proof"><b>{durationLabel(c.proofHours)}</b> {t("di appretto")}</span>
-                <span className="phase-oven"><Fire weight="duotone" /> <b>{formatTemp(c.ovenTemp)}</b></span>
-                <span className="phase-hydration"><Drop weight="duotone" /> <b>{c.hydration.toLocaleString(locale(), { maximumFractionDigits: 1 })}%</b></span>
               </div>
 
-              <dl className="quick-doses">
-                <div><dt>{t("Farina")}</dt><dd><WeightValue grams={ok.flour} /></dd></div>
-                <div><dt>{t("Acqua")}</dt><dd><WeightValue grams={ok.water} /></dd></div>
-                <div><dt>{t("Sale")}</dt><dd><WeightValue grams={ok.salt} digits={1} /></dd></div>
-                <div><dt>{natural ? t("Madre") : t("Lievito")}</dt><dd><WeightValue grams={ok.yeast} digits={natural ? 0 : 2} /></dd></div>
-              </dl>
-
-              {(ok.oil > 0 || ok.sugar > 0) && (
-                <div className="quick-extras">
-                  {ok.oil > 0 && <span>{t("Olio")} <b><WeightValue grams={ok.oil} digits={1} /></b></span>}
-                  {ok.sugar > 0 && <span>{c.styleId === "teglia-croccante" ? t("Miele") : t("Zucchero")} <b><WeightValue grams={ok.sugar} digits={1} /></b></span>}
-                </div>
-              )}
-              <small className="quick-flour">{ok.flourBreakdown.map((item) => t(item.name)).join(" + ")}</small>
+              <div className="quick-doses-card">
+                <dl className="quick-doses quick-doses-primary">
+                  <div><dt>{t("Farina")}</dt><dd><WeightValue grams={ok.flour} /></dd></div>
+                  <div><dt>{t("Acqua")}</dt><dd><WeightValue grams={ok.water} /></dd></div>
+                </dl>
+                <dl className="quick-doses-micro">
+                  <div><dt>{t("Sale")}</dt><dd><WeightValue grams={ok.salt} digits={1} /></dd></div>
+                  <div><dt>{natural ? t("Madre") : t("Lievito")}</dt><dd><WeightValue grams={ok.yeast} digits={natural ? 0 : 2} /></dd></div>
+                  {ok.oil > 0 && <div><dt>{t("Olio")}</dt><dd><WeightValue grams={ok.oil} digits={1} /></dd></div>}
+                  {ok.sugar > 0 && <div><dt>{c.styleId === "teglia-croccante" ? t("Miele") : t("Zucchero")}</dt><dd><WeightValue grams={ok.sugar} digits={1} /></dd></div>}
+                </dl>
+                <small className="quick-flour">{ok.flourBreakdown.map((item) => t(item.name)).join(" + ")}</small>
+              </div>
             </div>
 
             {warnings.length > 0 && (

@@ -20,6 +20,7 @@ import {
   Warning,
 } from "@phosphor-icons/react";
 import { buildTimeline, calculate } from "../domain/calculator";
+import { stylePhoto } from "../data/photos";
 import { styles } from "../domain/styles";
 import { recipeStatus, startTiming, yeastLabel, type RecipeStatus } from "../domain/recipes";
 import type { BakeCalibration, Flour, Recipe, Stage } from "../domain/types";
@@ -100,7 +101,7 @@ export function Diary(props: Props) {
 
   return (
     <>
-      <div className="page-heading diary-heading">
+      <div className={`page-heading diary-heading ${view === "active" && active ? "has-active" : ""}`}>
         <div>
           <span className="eyebrow">{t("Ogni impasto insegna qualcosa")}</span>
           <h1>{t("Il tuo diario di pizza.")}</h1>
@@ -166,6 +167,7 @@ export function Diary(props: Props) {
 function CardHeader({ recipe, eyebrow, meta, onEdit, onDelete }: { recipe: Recipe; eyebrow: string; meta: string } & Pick<Props, "onEdit" | "onDelete">) {
   return (
     <div className="journal-title">
+      <img className="journal-thumb" src={stylePhoto(recipe.config.styleId)} alt="" loading="lazy" />
       <div>
         <span className="eyebrow">{eyebrow}</span>
         <h2>{recipe.name}</h2>

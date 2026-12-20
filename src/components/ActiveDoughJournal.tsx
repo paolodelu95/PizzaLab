@@ -36,7 +36,6 @@ export function ActiveDoughJournal({
   const completed = new Set(recipe.completedStages);
   const nextStage = stages.find((stage) => !completed.has(stage.id));
   const completedCount = stages.filter((stage) => completed.has(stage.id)).length;
-  const progress = stages.length ? (completedCount / stages.length) * 100 : 0;
   const overdueHours = nextStage ? (now - new Date(nextStage.at).getTime()) / 3600000 : 0;
   const isLate = overdueHours > 20 / 60;
 
@@ -56,10 +55,24 @@ export function ActiveDoughJournal({
         </header>
 
         <div
-          className="active-dough-progress"
+          className="active-stage-track"
+          role="img"
           aria-label={t("{completedCount} fasi completate su {length}", { completedCount, length: stages.length })}
         >
-          <span style={{ width: `${progress}%` }} />
+          {stages.map((stage) => (
+            <i
+              key={stage.id}
+              className={
+                completed.has(stage.id)
+                  ? "done"
+                  : stage.id === nextStage?.id
+                    ? isLate
+                      ? "current is-late"
+                      : "current"
+                    : ""
+              }
+            />
+          ))}
         </div>
 
         {nextStage ? (
