@@ -26,13 +26,13 @@ const slides = [
   {
     icon: Pizza,
     eyebrow: msg("Passo per passo"),
-    title: msg("Scegli lo stile, poi 4 passaggi"),
-    text: msg("Tocca la pizza che vuoi fare: dosi e tempi si impostano da soli. Poi, se vuoi, regola:"),
+    title: msg("Pronto in 3 semplici scelte"),
+    text: msg("Iniziare una pizza è immediato: scegli stile, persone e orario, al resto pensa PizzaLab."),
     points: [
-      { icon: Sparkle, text: msg("1 · Impasto: farina, quantità e acqua") },
-      { icon: Sparkle, text: msg("2 · Lievitazione: quando inizi e quando mangi") },
-      { icon: Sparkle, text: msg("3 · Cottura: forno e anteprima del risultato") },
-      { icon: ListChecks, text: msg("4 · Riepilogo: controlli tutto") },
+      { icon: Sparkle, text: msg("1 · Scegli lo stile o una ricetta di casa pronta") },
+      { icon: Sparkle, text: msg("2 · Indica per quanti e quando vuoi mangiare") },
+      { icon: ListChecks, text: msg("3 · Premi Programma e segui «In cucina» passo passo") },
+      { icon: Sparkle, text: msg("Vuoi il controllo totale? Apri «Completa» quando vuoi") },
     ],
   },
   {

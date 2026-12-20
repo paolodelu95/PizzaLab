@@ -1,4 +1,4 @@
-import { ArrowClockwise, ArrowRight, BellSlash, BookmarkSimple, Check, CookingPot, Plus, Star, Trash, UserCircle } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowRight, BellSlash, BookmarkSimple, Check, CookingPot, Plus, Sparkle, Star, Trash, UserCircle } from "@phosphor-icons/react";
 import { durationLabel } from "../domain/duration";
 import { styles } from "../domain/styles";
 import type { Recipe, RecipeTemplate, Stage } from "../domain/types";
@@ -23,6 +23,7 @@ type Props = {
   savedCount: number;
   templates: RecipeTemplate[];
   onNew: () => void;
+  onOpenPresets?: () => void;
   onOpenProfile: () => void;
   onOpenRescue: () => void;
   /** Su Android, con una pizza in corso e senza «Sveglie e promemoria»: le notifiche possono tardare. */
@@ -39,7 +40,7 @@ type Props = {
 };
 
 /** «Oggi»: la cosa da fare adesso. Con un impasto in corso mostra la prossima fase, altrimenti invita a crearne uno. */
-export function Home({ name, now, active, stages, savedCount, templates, onNew, onOpenProfile, onOpenRescue, remindersMayBeLate, onFixReminders, onOpenDiary, onStageDone, onUseTemplate, onDeleteTemplate, lastPizza, onRedo, onOpenKitchen }: Props) {
+export function Home({ name, now, active, stages, savedCount, templates, onNew, onOpenPresets, onOpenProfile, onOpenRescue, remindersMayBeLate, onFixReminders, onOpenDiary, onStageDone, onUseTemplate, onDeleteTemplate, lastPizza, onRedo, onOpenKitchen }: Props) {
   const hour = new Date(now).getHours();
   const greeting = hour < 12 ? t("Buongiorno") : hour < 18 ? t("Buon pomeriggio") : t("Buonasera");
   const firstName = name.trim().split(/\s+/)[0];
@@ -95,6 +96,11 @@ export function Home({ name, now, active, stages, savedCount, templates, onNew, 
                 <button className="button primary" onClick={onOpenKitchen}><CookingPot weight="bold" /> {t("In cucina")}</button>
                 {current && <button className="button on-photo" onClick={() => onStageDone(current.id)}><Check weight="bold" /> {t("Fatto")}</button>}
               </div>
+              {current && wait < -20 / 60 && (
+                <button className="today-late" onClick={onOpenDiary}>
+                  <ArrowClockwise weight="bold" /> {t("Sei in ritardo · Ricalcola gli orari")}
+                </button>
+              )}
               {remindersMayBeLate && (
                 <button className="today-late" onClick={onFixReminders}>
                   <BellSlash weight="fill" /> {t("Le notifiche potrebbero arrivare in ritardo · Attiva gli avvisi puntuali")}
@@ -105,9 +111,12 @@ export function Home({ name, now, active, stages, savedCount, templates, onNew, 
             <>
               <span className="today-live plain">{t("Il tuo laboratorio della pizza")}</span>
               <h1 id="today-title">{t("Che pizza facciamo?")}</h1>
-              <p>{t("Scegli lo stile e quando vuoi mangiare: dosi, tempi e promemoria li calcola PizzaLab.")}</p>
-              <div className="today-actions single">
+              <p>{t("Scegli stile, persone e orario: in 3 tocchi hai dosi, tabella di marcia e guida passo passo.")}</p>
+              <div className={`today-actions ${onOpenPresets ? "" : "single"}`}>
                 <button className="button primary" onClick={onNew}><Plus weight="bold" /> {t("Nuova pizza")}</button>
+                {onOpenPresets && (
+                  <button className="button on-photo" onClick={onOpenPresets}><Sparkle weight="fill" /> {t("Ricette di casa")}</button>
+                )}
               </div>
             </>
           )}

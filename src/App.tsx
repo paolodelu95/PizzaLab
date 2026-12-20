@@ -122,7 +122,7 @@ import { PresetRecipeCard, PresetRecipesSheet } from "./components/PresetRecipeC
 import { applyPresetRecipe, presetForStyle, presetRecipes, type PresetRecipe } from "./data/presetRecipes";
 import pizzaLabLogo from "./assets/pizzalab-logo.png";
 
-const APP_VERSION = "0.29.0";
+const APP_VERSION = "0.30.0";
 type Tab = "oggi" | "impasto" | "farine" | "madre" | "diario" | "guida" | "profilo";
 /** Farine, lievito madre e condimenti stanno insieme nella «Dispensa». */
 const pantryTabs = [
@@ -169,6 +169,14 @@ const styleTaglines: Record<string, string> = {
   "tonda-casa": msg("Ideale per iniziare"),
   "in-giornata": msg("8 ore, zero frigo"),
 };
+type StyleFilter = "all" | "round" | "pan" | "focaccia" | "fast";
+const styleFilters: { id: StyleFilter; label: string; match: (s: (typeof styles)[number]) => boolean }[] = [
+  { id: "all", label: msg("Tutte"), match: () => true },
+  { id: "round", label: msg("Tonde"), match: (s) => !s.pan && !s.id.startsWith("focaccia") },
+  { id: "pan", label: msg("In teglia"), match: (s) => Boolean(s.pan) && !s.id.startsWith("focaccia") },
+  { id: "focaccia", label: msg("Focacce"), match: (s) => s.id.startsWith("focaccia") },
+  { id: "fast", label: msg("Veloci"), match: (s) => s.cold === 0 || s.bulk + s.cold + s.proof <= 16 },
+];
 const fmt = (n: number, digits = 0) =>
   n.toLocaleString(locale(), { maximumFractionDigits: digits });
 const dateLabel = (s: string) =>
@@ -196,6 +204,7 @@ export default function App() {
   const [tutorialOpen, setTutorialOpen] = useState(false);
   const [rescueOpen, setRescueOpen] = useState(false);
   const [presetsOpen, setPresetsOpen] = useState(false);
+  const [styleFilter, setStyleFilter] = useState<StyleFilter>("all");
   const [kitchenId, setKitchenId] = useState<string | null>(null);
   const [shareFor, setShareFor] = useState<Recipe | null>(null);
   const [exactPrompt, setExactPrompt] = useState(false);
@@ -463,19 +472,36 @@ export default function App() {
     return { ...config, flourId: better.id };
   }
   function changeStyle(id: string) {
-    const next = normalizePlanning(withStyleFlour(withStyle(c, id)));
+    const prevPan = Boolean(styles.find((s) => s.id === c.styleId)?.pan);
+    const nextPan = Boolean(styles.find((s) => s.id === id)?.pan);
+    let base = c;
+    if (plannerStage === "quick" && prevPan !== nextPan) {
+      const nextCount = nextPan ? countForPeople(c.count, true) : Math.min(30, Math.max(2, c.count * 4));
+      base = { ...c, count: nextCount, toppingCount: nextCount };
+    }
+    const next = normalizePlanning(withStyleFlour(withStyle(base, id)));
     setState((s) => ({ ...s, config: next }));
   }
-  function loadPreset(preset: PresetRecipe) {
+  function loadPreset(preset: PresetRecipe, fromSheet = false) {
     const next = applyPresetRecipe(preset, c, Date.now());
     setState((s) => ({ ...s, config: next, draftUsed: false }));
     setEditingId(null);
     setRecipeName(t(preset.name));
+    setStyleFilter("all");
+    if (tab !== "impasto") {
+      setPlannerStage("quick");
+      openTab("impasto");
+    }
     setMessage(
       preset.id === "teglia-croccante-ferro-blu"
         ? t("Ricetta «{name}» caricata: dosi, tempi, Frusta K e cottura sono pronti.", { name: t(preset.name) })
         : t("Ricetta «{name}» caricata: dosi, tempi e cottura sono pronti.", { name: t(preset.name) }),
     );
+    if (fromSheet && (tab !== "impasto" || plannerStage === "quick")) {
+      requestAnimationFrame(() =>
+        document.getElementById("quick-step-2")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      );
+    }
   }
   /**
    * Una pizza nuova riparte dai valori dello stile e da date future: lievitazione, pieghe, preimpasti,
@@ -1206,6 +1232,7 @@ export default function App() {
               savedCount={state.recipes.filter((r) => recipeStatus(r, state.activeId, now) === "saved").length}
               templates={state.templates ?? []}
               onNew={startNewDough}
+              onOpenPresets={() => setPresetsOpen(true)}
               onOpenProfile={() => openTab("profilo")}
               onOpenRescue={() => setRescueOpen(true)}
               remindersMayBeLate={Boolean(active) && !exactOk}
@@ -1230,53 +1257,99 @@ export default function App() {
           )}
           {tab === "impasto" && (
             <>
-              {(plannerStage === "dough" || plannerStage === "quick") && (
-                <>
               <div className="page-heading create-heading">
                 <div>
                   <span className="eyebrow">{editingId ? t("Modifica") : t("Nuova pizza")}</span>
                   <h1>{t("Che pizza facciamo?")}</h1>
                 </div>
-                <button
-                  type="button"
-                  className="presets-trigger"
-                  onClick={() => setPresetsOpen(true)}
-                >
-                  <Sparkle weight="fill" aria-hidden="true" />
-                  <span>{t("Ricette di casa")}</span>
-                  <small>{presetRecipes.length}</small>
-                </button>
-              </div>
-              <section className="style-section">
-                <p className="style-hint">{t("Tocca uno stile: dosi e tempi si impostano da soli.")}</p>
-                <div className="style-options">
-                  {styles.map((s, i) => (
+                <div className="create-top-actions">
+                  <div className="planner-mode-switch" role="group" aria-label={t("Modalità di creazione")}>
                     <button
-                      key={s.id}
-                      className={`style-option ${c.styleId === s.id ? "is-selected" : ""}`}
-                      aria-pressed={c.styleId === s.id}
-                      onClick={() => changeStyle(s.id)}
-                      style={{ "--art-hue": `${(i * 29) % 360}` } as CSSProperties}
+                      type="button"
+                      className={plannerStage === "quick" ? "selected" : ""}
+                      aria-pressed={plannerStage === "quick"}
+                      onClick={() => setPlannerStage("quick")}
                     >
-                      <img className="style-photo" src={stylePhoto(s.id)} alt="" loading="lazy" />
-                      <strong>{t(s.name)}</strong>
-                      <small>{t(styleTaglines[s.id] ?? (s.pan ? "Da condividere" : "Il grande classico"))}</small>
-                      <span className="style-pill" aria-hidden="true">{s.hydration}%</span>
-                      {c.styleId === s.id && (
-                        <CheckCircle className="style-check" weight="fill" />
-                      )}
+                      {t("Guidata")}
                     </button>
-                  ))}
+                    <button
+                      type="button"
+                      className={plannerStage !== "quick" ? "selected" : ""}
+                      aria-pressed={plannerStage !== "quick"}
+                      onClick={() => plannerStage === "quick" && goToPlannerStage("dough")}
+                    >
+                      {t("Completa")}
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    className="presets-trigger"
+                    onClick={() => setPresetsOpen(true)}
+                  >
+                    <Sparkle weight="fill" aria-hidden="true" />
+                    <span>{t("Ricette di casa")}</span>
+                    <small>{presetRecipes.length}</small>
+                  </button>
                 </div>
-              </section>
-              {presetForStyle(c.styleId) && (
-                <PresetRecipeCard
-                  preset={presetForStyle(c.styleId)!}
-                  config={c}
-                  onApply={loadPreset}
-                />
-              )}
-                </>
+              </div>
+              {(plannerStage === "dough" || plannerStage === "quick") && (
+                <section className={plannerStage === "quick" ? "panel quick-step-card quick-step-style" : "style-section-wrap"}>
+                  {plannerStage === "quick" && (
+                    <div className="quick-step-head">
+                      <span className="quick-step-num" aria-hidden="true">1</span>
+                      <div>
+                        <h3>{t("Scegli lo stile di pizza")}</h3>
+                        <p>{t("Tocca una pizza: dosi, idratazione e tempi si impostano da soli.")}</p>
+                      </div>
+                    </div>
+                  )}
+                  <section className="style-section">
+                    {plannerStage !== "quick" && (
+                      <p className="style-hint">{t("Tocca uno stile: dosi e tempi si impostano da soli.")}</p>
+                    )}
+                    <div className="style-filter-bar" role="group" aria-label={t("Filtra gli stili di pizza")}>
+                      {styleFilters.map((f) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          className={styleFilter === f.id ? "selected" : ""}
+                          aria-pressed={styleFilter === f.id}
+                          onClick={() => setStyleFilter(f.id)}
+                        >
+                          {t(f.label)}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="style-options">
+                      {styles
+                        .filter((s) => styleFilters.find((f) => f.id === styleFilter)!.match(s))
+                        .map((s, i) => (
+                          <button
+                            key={s.id}
+                            className={`style-option ${c.styleId === s.id ? "is-selected" : ""}`}
+                            aria-pressed={c.styleId === s.id}
+                            onClick={() => changeStyle(s.id)}
+                            style={{ "--art-hue": `${(i * 29) % 360}` } as CSSProperties}
+                          >
+                            <img className="style-photo" src={stylePhoto(s.id)} alt="" loading="lazy" />
+                            <strong>{t(s.name)}</strong>
+                            <small>{t(styleTaglines[s.id] ?? (s.pan ? "Da condividere" : "Il grande classico"))}</small>
+                            <span className="style-pill" aria-hidden="true">{s.hydration}%</span>
+                            {c.styleId === s.id && (
+                              <CheckCircle className="style-check" weight="fill" />
+                            )}
+                          </button>
+                        ))}
+                    </div>
+                  </section>
+                  {presetForStyle(c.styleId) && (
+                    <PresetRecipeCard
+                      preset={presetForStyle(c.styleId)!}
+                      config={c}
+                      onApply={(p) => loadPreset(p, false)}
+                    />
+                  )}
+                </section>
               )}
               {plannerStage === "quick" && (
                 <QuickPlan
@@ -1286,6 +1359,7 @@ export default function App() {
                   timing={timing}
                   isPan={Boolean(currentStyle.pan)}
                   busy={busy || loadError}
+                  now={now}
                   activeName={activeRecipe && activeRecipe.id !== editingId ? activeRecipe.name : undefined}
                   onPeople={(count) => update("count", count)}
                   onEat={eatAt}
@@ -1790,7 +1864,7 @@ export default function App() {
                       </details>
                     </section>
                   )}
-                  {plannerStage === "fermentation" && (
+                  {plannerStage === "fermentation" && c.planMode !== "automatic" && (
                     <section className="panel">
                       <div className="panel-title">
                         <span className="section-icon">
@@ -1801,24 +1875,14 @@ export default function App() {
                           <p>{t("Da qui costruiamo la tua tabella di marcia.")}</p>
                         </div>
                       </div>
-                      {c.planMode !== "automatic" ? (
-                        <label className="field">
-                          {t("Giorno e ora della prima infornata")}
-                          <input
-                            type="datetime-local"
-                            value={c.bakeAt}
-                            onChange={(e) => update("bakeAt", e.target.value)}
-                          />
-                        </label>
-                      ) : (
-                        <div className="duration-result">
-                          <Sparkle />
-                          <div>
-                            <span>{t("PIANO AUTOMATICO")}</span>
-                            <strong>{dateLabel(c.startAt)} → {dateLabel(c.bakeAt)}</strong>
-                          </div>
-                        </div>
-                      )}
+                      <label className="field">
+                        {t("Giorno e ora della prima infornata")}
+                        <input
+                          type="datetime-local"
+                          value={c.bakeAt}
+                          onChange={(e) => update("bakeAt", e.target.value)}
+                        />
+                      </label>
                       {timeline[0] && (
                         <div className={`plan-window ${startPast ? "is-late" : ""}`}>
                           <Clock />
@@ -1849,8 +1913,8 @@ export default function App() {
                           <Clock />
                         </span>
                         <div>
-                          <h2>{t("Il tempo fa la sua parte")}</h2>
-                          <p>{t("Fasi calde e fredde, con i ritmi che scegli tu.")}</p>
+                          <h2>{c.planMode === "automatic" ? t("Quando inizi e quando mangi?") : t("Il tempo fa la sua parte")}</h2>
+                          <p>{c.planMode === "automatic" ? t("Scegli gli orari: tempi di frigo e lievito si calcolano da soli.") : t("Fasi calde e fredde, con i ritmi che scegli tu.")}</p>
                         </div>
                       </div>
                       {c.planMode === "automatic" && (
@@ -1868,6 +1932,17 @@ export default function App() {
                           <button className="text-button" onClick={suggestStartTime}>
                             <Clock /> {t("Suggerisci quando iniziare")}
                           </button>
+                          {startPast && (
+                            <div className="notice warning">
+                              <Warning />
+                              <div>
+                                <strong>{t("L’inizio del piano è già passato")}</strong>
+                                <p>
+                                  {t("Sposta la cottura in avanti o riduci i tempi per poter seguire tutte le fasi.")}
+                                </p>
+                              </div>
+                            </div>
+                          )}
                           {automaticPlan.ok ? (
                             <>
                               <div className="automatic-phase-grid">
@@ -2687,7 +2762,7 @@ export default function App() {
       <RescueSheet open={rescueOpen} onClose={closeRescue} />
       <PresetRecipesSheet
         open={presetsOpen}
-        onSelect={loadPreset}
+        onSelect={(preset) => loadPreset(preset, true)}
         onClose={() => setPresetsOpen(false)}
       />
       {shareFor && (

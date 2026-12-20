@@ -244,18 +244,6 @@ function ActiveCard({ recipe, flours, now, busy, onEdit, onDelete, onStop, onFin
         onEdit={onEdit}
         onDelete={onDelete}
       />
-      {usesCalendarReminders() && (
-        <div className="calendar-card">
-          <CalendarPlus weight="duotone" />
-          <div>
-            <strong>{t("Avvisi a ogni fase")}</strong>
-            <p>{t("Su iPhone e nel browser gli avvisi arrivano dal Calendario del telefono, anche ad app chiusa: aggiungi le fasi una volta sola.")}</p>
-          </div>
-          <button className="button primary" onClick={() => onCalendar(recipe)}>
-            <CalendarPlus /> {t("Aggiungi al calendario")}
-          </button>
-        </div>
-      )}
       <ActiveDoughJournal
         recipe={recipe}
         stages={stages}
@@ -264,14 +252,23 @@ function ActiveCard({ recipe, flours, now, busy, onEdit, onDelete, onStop, onFin
         onEdit={(patch) => onEdit(recipe.id, patch)}
         onMessage={onMessage}
         tools={
-          <div className="recipe-tools" aria-label={t("Strumenti per preparare l’impasto")}>
-            <button className="tool-button kitchen-button" onClick={() => onKitchen(recipe)}>
-              <CookingPot weight="duotone" />
-              <span><strong>{t("In cucina")}</strong><small>{t("Pesi, fasi e timer in una schermata")}</small></span>
-            </button>
-          </div>
+          <button type="button" className="button primary active-kitchen-btn" onClick={() => onKitchen(recipe)}>
+            <CookingPot weight="bold" /> {t("In cucina")}
+          </button>
         }
       />
+      {usesCalendarReminders() && (
+        <div className="calendar-card">
+          <CalendarPlus weight="duotone" />
+          <div>
+            <strong>{t("Avvisi a ogni fase")}</strong>
+            <p>{t("Su iPhone e nel browser gli avvisi arrivano dal Calendario del telefono, anche ad app chiusa: aggiungi le fasi una volta sola.")}</p>
+          </div>
+          <button className="button secondary" onClick={() => onCalendar(recipe)}>
+            <CalendarPlus /> {t("Aggiungi al calendario")}
+          </button>
+        </div>
+      )}
       <details>
         <summary><span>{t("Dosi della ricetta")}</span></summary>
         <Ingredients recipe={recipe} flours={flours} />

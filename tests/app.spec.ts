@@ -65,7 +65,7 @@ test("first launch shows a short tutorial that can be skipped and replayed", asy
   const dialog = page.getByRole("dialog", { name: "Il tuo laboratorio della pizza" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Avanti" }).click();
-  await expect(page.getByRole("heading", { name: "Scegli lo stile, poi 4 passaggi" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pronto in 3 semplici scelte" })).toBeVisible();
   await page.getByRole("button", { name: "Salta" }).click();
   await expect(page.locator(".onboarding")).toHaveCount(0);
   await page.reload();
@@ -580,6 +580,7 @@ test("links a named starter, toppings, shopping, live checks and oven calibratio
   await startNowFromSummary(page);
   await expect(page.getByText("IMPASTO IN CORSO", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Controlli impasto attivo")).toBeVisible();
+  await page.locator(".fermentation-check-drawer > summary").click();
   await page.getByLabel("Crescita osservata", { exact: true }).fill("2.4");
   await expect(page.getByText("Sta correndo", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Applica la correzione ai tempi" }).click();
@@ -1103,7 +1104,7 @@ test("fresh install: a quick pizza needs only people and meal time, and a past p
   await quick.getByLabel("Quando vuoi mangiare?").fill(eat);
   await expect(quick.getByLabel("Quando vuoi mangiare?")).toHaveValue(eat);
   await expect(quick.getByText("Si comincia")).toBeVisible();
-  await expect(quick.getByText("in frigo")).toBeVisible();
+  await expect(quick.locator(".phase-cold")).toContainText("in frigo");
   await quick.getByRole("button", { name: /Personalizza in 4 passaggi/ }).click();
   await expect(page.locator("#planner-steps")).toBeVisible();
 
@@ -1226,4 +1227,30 @@ test("live reschedule recalculates remaining stages when a step runs late or ear
 
   await options.first().getByRole("button", { name: "Applica questo piano" }).click();
   await expect(page.getByText(/Piano ricalcolato da/)).toBeVisible();
+});
+
+test("guided 3-step pizza creator filters styles, picks quick meal slots and previews the timeline", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".today-hero").getByRole("button", { name: "Nuova pizza" }).click();
+  await expect(page.locator(".quick-plan")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Guidata", exact: true })).toHaveAttribute("aria-pressed", "true");
+
+  // Passo 1: filtro categoria e selezione stile
+  await page.getByRole("group", { name: "Filtra gli stili di pizza" }).getByRole("button", { name: "Focacce" }).click();
+  await expect(page.getByRole("button", { name: /Focaccia genovese/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Napoletana / })).toHaveCount(0);
+  await page.getByRole("button", { name: /Focaccia genovese/ }).click();
+
+  // Passo 2: chip rapido pasto e badge quantità live
+  await expect(page.locator(".quick-quantity-pill")).toContainText("teglia");
+  await page.getByRole("group", { name: "Scelta rapida orario pasto" }).getByRole("button", { name: /Domani cena/ }).click();
+
+  // Passo 3: anteprima fasi visibile prima di avviare
+  await expect(page.locator(".quick-mini-timeline li").first()).toBeVisible();
+
+  // Passaggio andata e ritorno tra Guidata e Completa
+  await page.getByRole("button", { name: "Completa", exact: true }).click();
+  await expect(page.locator("#planner-steps")).toBeVisible();
+  await page.getByRole("button", { name: "Guidata", exact: true }).click();
+  await expect(page.locator(".quick-plan")).toBeVisible();
 });
