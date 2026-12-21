@@ -819,7 +819,7 @@ test("the language follows the device by default and can be changed from the pro
   await page.reload();
   await page.getByRole("button", { name: "New pizza", exact: true }).click();
   await expect(page.getByRole("heading", { name: /What pizza shall we make/ })).toBeVisible();
-  await expect(page.locator(".quick-doses")).toContainText(/1\.\d\d g|\d+\.\d g/);
+  await expect(page.locator(".quick-doses-card")).toContainText(/1\.\d\d g|\d+\.\d g/);
   await page.getByRole("button", { name: /Customize in 4 steps/ }).click();
   await page.getByRole("button", { name: /^4 Summary/ }).click();
   await expect(page.getByText(/1\.\d\d g|\d+\.\d g/).first()).toBeVisible();
