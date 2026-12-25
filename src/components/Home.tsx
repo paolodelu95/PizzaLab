@@ -1,5 +1,5 @@
 import { ArrowClockwise, ArrowRight, BellSlash, BookmarkSimple, Check, CookingPot, Plus, Sparkle, Star, Trash, UserCircle } from "@phosphor-icons/react";
-import { durationLabel } from "../domain/duration";
+import { relativeDay, waitLabel } from "../domain/duration";
 import { styles } from "../domain/styles";
 import type { Recipe, RecipeTemplate, Stage } from "../domain/types";
 import { photos, stylePhoto } from "../data/photos";
@@ -8,12 +8,6 @@ import { InstallPrompt } from "./InstallPrompt";
 import { RescueButton } from "./DoughRescue";
 
 const clock = (iso: string) => new Date(iso).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
-const day = (iso: string, now: number) => {
-  const date = new Date(iso);
-  const today = new Date(now);
-  const days = Math.round((new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime() - new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()) / 86400000);
-  return days === 0 ? t("oggi") : days === 1 ? t("domani") : date.toLocaleDateString(locale(), { weekday: "long" });
-};
 
 type Props = {
   name: string;
@@ -74,14 +68,14 @@ export function Home({ name, now, active, stages, savedCount, templates, onNew, 
                   <h1 id="today-title">
                     <small className={wait < -20 / 60 ? "is-late" : ""}>
                       {wait > 1 / 60
-                        ? t("Tra {time}", { time: durationLabel(wait) })
+                        ? t("Tra {time}", { time: waitLabel(wait) })
                         : wait < -20 / 60
-                          ? t("In ritardo di {time}", { time: durationLabel(-wait) })
+                          ? t("In ritardo di {time}", { time: waitLabel(-wait) })
                           : t("Adesso")}
                     </small>
                     {current.title}
                   </h1>
-                  <p>{clock(current.at)} · {day(current.at, now)}</p>
+                  <p>{clock(current.at)} · {relativeDay(current.at, now)}</p>
                 </>
               ) : (
                 <>
@@ -138,7 +132,7 @@ export function Home({ name, now, active, stages, savedCount, templates, onNew, 
             {later.map((stage) => (
               <li key={stage.id}>
                 <time>{clock(stage.at)}</time>
-                <span>{stage.title}<small>{day(stage.at, now)}</small></span>
+                <span>{stage.title}<small>{relativeDay(stage.at, now)}</small></span>
               </li>
             ))}
           </ol>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowClockwise, Check, Clock, Sparkle, Thermometer, Warning } from "@phosphor-icons/react";
-import { durationLabel } from "../domain/duration";
+import { waitLabel } from "../domain/duration";
 import { recalculateFromStage, type RescheduleOption } from "../domain/liveReschedule";
 import { localDateTime } from "../domain/styles";
 import type { DoughConfig, Flour, Stage } from "../domain/types";
@@ -110,7 +110,7 @@ export function LiveRescheduleCard({
             {isOverdue
               ? t("«{title}» è in ritardo di {time}: ricalcola come finire la pizza.", {
                   title: currentStage.title,
-                  time: durationLabel(overdueMinutes / 60),
+                  time: waitLabel(overdueMinutes / 60),
                 })
               : t("Scegli la fase e l’orario reale: ricalcoliamo come portare a termine la pizza.")}
           </small>
@@ -179,8 +179,8 @@ export function LiveRescheduleCard({
               <Clock weight="bold" />
               <span>
                 {plan.status === "late"
-                  ? t("Ritardo di {time} su «{title}»", { time: durationLabel(absDelta), title: currentStage.title })
-                  : t("Anticipo di {time} su «{title}»", { time: durationLabel(absDelta), title: currentStage.title })}
+                  ? t("Ritardo di {time} su «{title}»", { time: waitLabel(absDelta), title: currentStage.title })
+                  : t("Anticipo di {time} su «{title}»", { time: waitLabel(absDelta), title: currentStage.title })}
               </span>
             </div>
 

@@ -1,6 +1,7 @@
 import { t, msg } from "../i18n";
 import { FirstAid, Lifebuoy, Warning, X } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
+import { useDialogFocus } from "../services/dialogFocus";
 
 const fixes = {
   sticky: [msg("Troppo appiccicoso"), msg("Ferma la macchina 10 minuti, bagna leggermente le mani e fai una piega. Non aggiungere farina di scatto: prima verifica se una pausa restituisce struttura.")],
@@ -62,6 +63,7 @@ export function RescueButton({ className = "", onClick }: { className?: string; 
 }
 
 export function RescueSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  useDialogFocus(open);
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();

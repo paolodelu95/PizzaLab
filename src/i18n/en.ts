@@ -1948,4 +1948,8 @@ export const en: Record<string, string> = {
   "L’orario ideale è già passato: ti aiutiamo a partire adesso spostando la cena o ricalcolando i tempi.": "The ideal start time has passed: we’ll help you start now by shifting dinner or recalculating timings.",
   "È il momento giusto per impastare: avvii subito la guida passo passo e i timer.": "Now is the right time to mix: start the step-by-step guide and timers right away.",
   "Farina, miscele, lievitazione manuale, forno e condimenti": "Flour, blends, manual fermentation, oven and toppings",
+  "Si comincia {day} alle {time}.": "You start {day} at {time}.",
+  "Vuoi iniziare adesso?": "Want to start now?",
+  "{count} giorno": "{count} day",
+  "{count} giorni": "{count} days",
 };

@@ -509,6 +509,7 @@ test("opening sourdough care does not focus the name field", async ({ page }) =>
 
 test("stays responsive across small phones, large phones and tablets", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "One viewport matrix is sufficient");
+  test.slow(); // sette dimensioni di schermo per sette sezioni: da solo impiega quasi 30 secondi
   const viewports = [
     { width: 320, height: 700 },
     { width: 344, height: 882 },

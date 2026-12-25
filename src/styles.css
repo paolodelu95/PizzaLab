@@ -1085,7 +1085,7 @@ input[type="checkbox"] {
 }
 .optional-badge {
   font-style: normal;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 750;
   letter-spacing: 0.04em;
   text-transform: uppercase;

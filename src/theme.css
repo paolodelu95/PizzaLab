@@ -17,7 +17,7 @@
   --surface-3: #e6dccd;
   --ink: #1d1813;
   --ink-2: #574e44;
-  --ink-3: #786d62;
+  --ink-3: #6e6359;
   --line: #e6dccd;
   --line-strong: #d3c6b2;
 
@@ -775,7 +775,7 @@ h3 {
 .flour-row .use-flour:not(.selected):not(:disabled) {
   background: var(--brand);
   border-color: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
 }
 .flour-list + .catalog-intro,
 .empty-state + .catalog-intro {

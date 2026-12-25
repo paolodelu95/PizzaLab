@@ -1,10 +1,13 @@
 import { useEffect, useRef } from "react";
+import { useDialogFocus } from "./dialogFocus";
 
 /**
  * Collega un pannello a tutto schermo al tasto «Indietro» di Android (e del browser):
  * aprirlo aggiunge una voce alla cronologia, «Indietro» lo chiude invece di uscire dall’app.
+ * Gestisce anche il focus della finestra (vedi `useDialogFocus`).
  */
 export function useCloseOnBack(open: boolean, onClose: () => void) {
+  useDialogFocus(open);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useEffect(() => {

@@ -196,7 +196,7 @@
   min-width: 0;
 }
 .mobile-dose small {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -320,7 +320,7 @@
 .planner-steps button.done > span {
   background: var(--basil);
   border-color: var(--basil);
-  color: #fff;
+  color: var(--on-brand);
 }
 .planner-steps button.active {
   background: var(--surface);
@@ -731,7 +731,7 @@
 .journey-next small {
   font-size: 12px;
   font-weight: 650;
-  opacity: 0.85;
+  opacity: 1;
 }
 .journey-next strong {
   font-size: 17px;
@@ -1249,7 +1249,7 @@
   letter-spacing: 0;
 }
 .compensation-times small {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink-3);
 }
@@ -1538,7 +1538,7 @@
   left: 0;
   transform: translateX(-50%);
   white-space: nowrap;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 650;
   color: var(--amber-ink);
 }
@@ -1638,7 +1638,7 @@ div.chart-axis span:last-child {
 }
 .flour-picker-trigger small,
 .flour-picker-results small {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 750;
   letter-spacing: 0.05em;
   text-transform: uppercase;

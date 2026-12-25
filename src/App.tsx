@@ -98,6 +98,7 @@ import {
   starterReminderDates,
 } from "./domain/sourdough";
 import { useCloseOnBack } from "./services/backNavigation";
+import { useDialogFocus } from "./services/dialogFocus";
 import { buildCalendar, downloadCalendar, stagesToEvents } from "./services/calendar";
 import { isNativeApp, usesCalendarReminders } from "./services/platform";
 import { formatTemp, formatWeight, normalizeUnits, setUnits, type Units } from "./services/units";
@@ -244,6 +245,8 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useCloseOnBack(Boolean(deleteId), () => setDeleteId(null));
+  useDialogFocus(Boolean(batteryTip));
+  useDialogFocus(exactPrompt);
   useEffect(() => {
     void tutorialSeen().then((seen) => {
       if (!seen) setTutorialOpen(true);

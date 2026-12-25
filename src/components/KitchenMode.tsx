@@ -1,7 +1,7 @@
 import { ArrowClockwise, ArrowLeft, Check, CheckCircle, Circle, Clock, CookingPot, Fire, Pause, Play, Snowflake, Thermometer, X } from "@phosphor-icons/react";
 import { Capacitor } from "@capacitor/core";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { durationLabel } from "../domain/duration";
+import { relativeDay, waitLabel } from "../domain/duration";
 import { recalculateFromStage } from "../domain/liveReschedule";
 import type { ScaleItem } from "../domain/recipes";
 import type { DoughConfig, Flour, Stage } from "../domain/types";
@@ -155,8 +155,34 @@ export function KitchenMode({
     [offSchedule, config, stage.id, flours],
   );
 
+  // Piano ancora da cominciare: aprire «In cucina» prima dell’ora non è un anticipo da correggere.
+  const notStarted = index === 0 && completed.length === 0 && wait > 0;
+  // Pulsanti secondari: qui l’azione principale è «Fatto».
+  const rescheduleActions = kitchenPlan && onReschedule && (
+    <div className="kitchen-reschedule-actions">
+      {kitchenPlan.options.map((opt) => (
+        <button
+          key={opt.id}
+          type="button"
+          className="button small secondary"
+          onClick={() =>
+            onReschedule(
+              opt.config,
+              t("Piano ricalcolato da «{stage}» ({choice}): orari e promemoria aggiornati.", {
+                stage: stage.title,
+                choice: opt.title.toLowerCase(),
+              }),
+            )
+          }
+        >
+          {opt.title}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
-    <div className="focus-overlay kitchen-mode" role="dialog" aria-label={t("In cucina")}>
+    <div className="focus-overlay kitchen-mode" role="dialog" aria-modal="true" aria-label={t("In cucina")}>
       <header>
         <div>
           <CookingPot />
@@ -183,7 +209,7 @@ export function KitchenMode({
           <div>
             <span className="focus-progress">
               {clock(stage.at)}
-              {wait > 1 / 60 ? ` · ${t("tra {time}", { time: durationLabel(wait) })}` : ""}
+              {wait > 1 / 60 ? ` · ${t("tra {time}", { time: waitLabel(wait) })}` : ""}
               {completed.includes(stage.id) ? ` · ${t("fatto")}` : ""}
             </span>
             <h2>{stage.title}</h2>
@@ -194,33 +220,23 @@ export function KitchenMode({
         {kitchenPlan && kitchenPlan.options.length > 0 && onReschedule && (
           <section className="kitchen-reschedule" aria-label={t("Ricalcola da adesso")}>
             <div className="kitchen-reschedule-head">
-              <ArrowClockwise weight="bold" />
+              {notStarted ? <Clock weight="bold" /> : <ArrowClockwise weight="bold" />}
               <span>
-                {kitchenPlan.status === "late"
-                  ? t("Sei in ritardo di {time} su questa fase: vuoi ricalcolare il resto?", { time: durationLabel(Math.abs(kitchenPlan.deltaHours)) })
-                  : t("Sei in anticipo di {time} su questa fase: vuoi ricalcolare il resto?", { time: durationLabel(Math.abs(kitchenPlan.deltaHours)) })}
+                {notStarted
+                  ? t("Si comincia {day} alle {time}.", { day: relativeDay(stage.at, now), time: clock(stage.at) })
+                  : kitchenPlan.status === "late"
+                    ? t("Sei in ritardo di {time} su questa fase: vuoi ricalcolare il resto?", { time: waitLabel(Math.abs(kitchenPlan.deltaHours)) })
+                    : t("Sei in anticipo di {time} su questa fase: vuoi ricalcolare il resto?", { time: waitLabel(Math.abs(kitchenPlan.deltaHours)) })}
               </span>
             </div>
-            <div className="kitchen-reschedule-actions">
-              {kitchenPlan.options.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  className={`button small ${opt.recommended ? "primary" : "secondary"}`}
-                  onClick={() =>
-                    onReschedule(
-                      opt.config,
-                      t("Piano ricalcolato da «{stage}» ({choice}): orari e promemoria aggiornati.", {
-                        stage: stage.title,
-                        choice: opt.title.toLowerCase(),
-                      }),
-                    )
-                  }
-                >
-                  {opt.title}
-                </button>
-              ))}
-            </div>
+            {notStarted ? (
+              <details>
+                <summary>{t("Vuoi iniziare adesso?")}</summary>
+                {rescheduleActions}
+              </details>
+            ) : (
+              rescheduleActions
+            )}
           </section>
         )}
 
